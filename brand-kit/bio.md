@@ -13,7 +13,7 @@ Pick one:
 1. Every agent action, recorded and sealed. Receipts you can verify, rules it can't skip. $VSEAL
    (93 characters)
 
-2. Your AI agent acts. Verum keeps the record: hash-chained receipts, passkey approvals, hourly seals on-chain. $VSEAL
+2. Your AI agent acts. Verum keeps the record: hash-chained receipts, passkey approvals, signed hourly seals. $VSEAL
    (115 characters)
 
 3. Seen. Signed. Set in stone. The flight recorder for AI agents. $VSEAL

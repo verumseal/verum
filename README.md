@@ -4,7 +4,7 @@
 
 A black box recorder for AI agents that are allowed to act.
 
-Every model call and tool call your agent makes becomes a receipt in a hash chain, bound to the prompt and memory the model saw. Payments above your limit wait for your passkey. Every period the receipts are sealed into a signed Merkle root and anchored on-chain. Any receipt can be verified, and any decision replayed with or without a suspect memory.
+Every model call and tool call your agent makes becomes a receipt in a hash chain, bound to the prompt and memory the model saw. Payments above your limit wait for your passkey. Every period the receipts are sealed into a signed Merkle root, which can also be anchored on-chain (off on verumseal.xyz until the anchor contract is deployed). Any receipt can be verified, and any decision replayed with or without a suspect memory.
 
 ## Quick start
 
