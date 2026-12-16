@@ -6,7 +6,20 @@ A black box recorder for AI agents that are allowed to act.
 
 Every model call and tool call your agent makes becomes a receipt in a hash chain, bound to the prompt and memory the model saw. Payments above your limit wait for your passkey. Every period the receipts are sealed into a signed Merkle root, which can also be anchored on-chain (off on verumseal.xyz until the anchor contract is deployed). Any receipt can be verified, and any decision replayed with or without a suspect memory.
 
-## Quick start
+## Install from npm
+
+Needs Node.js 23.6 or newer.
+
+```
+npm install -g verum-protocol
+verum-server          # dashboard on http://localhost:5940/app/, proxy on /v1/messages
+verum-mcp             # MCP server for tool calls
+verum                 # CLI: verify, chain, seal, replay, shred
+```
+
+Data (receipts, keys) is kept in `./data`, or in the folder set by `VERUM_DATA`.
+
+## Quick start (from source)
 
 Needs Node.js 23.6 or newer (TypeScript runs natively, no build step).
 

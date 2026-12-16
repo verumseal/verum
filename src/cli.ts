@@ -163,5 +163,14 @@ switch (cmd) {
     break;
   }
   default:
-    console.log(readFileSync(new URL(import.meta.url), "utf8").split("\n").slice(0, 9).join("\n"));
+    console.log(`verum CLI
+  verum verify <action_id>          check one receipt end to end
+  verum replay <action_id> [--drop m3,m4]
+  verum chain                       verify the whole hash chain
+  verum seal                        seal closed periods now (and retry anchors)
+  verum shred <action_id>           delete the args (crypto-shred); hashes stay
+  verum deploy-local                deploy SealAnchor to a local Hardhat node and wire it up
+  verum deploy [--yes]              deploy SealAnchor to a real chain (key from ANCHOR_PRIVATE_KEY)
+verify/chain/seal/shred work on the data directory directly; replay needs the server running.
+Server: verum-server · MCP tools: verum-mcp · Docs: https://github.com/verumseal/verum`);
 }

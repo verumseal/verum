@@ -1,19 +1,20 @@
 {
   "name": "verum-protocol",
   "version": "0.1.0",
-  "private": true,
-  "description": "Black box recorder for AI agents: tamper-evident receipts, passkey approvals and hourly Merkle seals anchored on Robinhood Chain.",
+  "description": "Verum: the flight recorder for AI agents. Hash-chained receipts for every model and tool call, passkey approval for risky actions, hourly signed Merkle seals.",
   "license": "MIT",
-  "author": "Verum",
+  "author": "Verum (https://verumseal.xyz)",
   "keywords": [
     "ai-agents",
-    "audit",
-    "receipts",
-    "merkle",
-    "passkey",
+    "audit-log",
     "mcp",
-    "robinhood-chain",
-    "onchain"
+    "passkeys",
+    "webauthn",
+    "merkle-tree",
+    "agent-security",
+    "tamper-evident",
+    "claude",
+    "proxy"
   ],
   "type": "module",
   "engines": {
@@ -35,7 +36,8 @@
     "contracts/artifacts/contracts/VerumToken.sol/VerumToken.json",
     "contracts/contracts",
     "ENGINE.md",
-    "LICENSE"
+    "LICENSE",
+    "README.md"
   ],
   "scripts": {
     "start": "node src/server.ts",
@@ -54,5 +56,13 @@
   },
   "devDependencies": {
     "esbuild": "^0.25.12"
+  },
+  "homepage": "https://verumseal.xyz",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/verumseal/verum.git"
+  },
+  "bugs": {
+    "url": "https://github.com/verumseal/verum/issues"
   }
 }
