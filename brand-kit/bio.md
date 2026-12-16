@@ -2,6 +2,7 @@
 
 Website: https://verumseal.xyz
 GitHub: https://github.com/verumseal/verum
+X: https://x.com/verumxyz
 Ticker: $VSEAL (contract not deployed yet, so do not post a CA until it is)
 
 ---
@@ -20,7 +21,7 @@ Pick one:
    (69 characters)
 
 Name: Verum
-Handle ideas: @verumseal, @verum_seal, @verumsealxyz
+X: @verumxyz (https://x.com/verumxyz)
 Location field: verumseal.xyz
 Website field: https://verumseal.xyz
 
@@ -32,6 +33,7 @@ Verum is a recorder for AI agents. Every model call and tool call becomes a rece
 
 Website: verumseal.xyz
 GitHub: https://github.com/verumseal/verum
+X: https://x.com/verumxyz
 Ticker: $VSEAL
 
 ---

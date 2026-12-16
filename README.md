@@ -1,6 +1,6 @@
 # Verum
 
-**Website:** https://verumseal.xyz · **Public seals:** https://verumseal.xyz/seals/ · **Token:** $VSEAL
+**Website:** https://verumseal.xyz · **Public seals:** https://verumseal.xyz/seals/ · **Token:** $VSEAL · **X:** [@verumxyz](https://x.com/verumxyz)
 
 A black box recorder for AI agents that are allowed to act.
 
