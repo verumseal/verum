@@ -21,3 +21,6 @@ _art/
 
 # local backups and deploy bundles (contain secrets)
 _backups/
+
+# X marketing content (big media, kept local)
+konten-x/
