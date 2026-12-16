@@ -6,139 +6,135 @@ GitHub: https://github.com/verumseal/verum
 X: https://x.com/verumxyz (@verumxyz)
 Ticker: $VSEAL (contract not deployed yet, so do not post a CA until it is)
 
+Tone: calm, precise, factual. Say what Verum does, not how big it will be. No hype words, no emoji, no price talk.
+
 ---
 
 ## 1. X profile (@verumxyz)
 
-Name (max 50): pick one
-- Verum
-- Verum | $VSEAL
-- Verum · flight recorder for AI agents
+Name: Verum
 
 Bio (max 160). Pick one:
 
-1. Seen. Signed. Set in stone.
-   The flight recorder for AI agents. Every action recorded, every risky one signed, every hour sealed. $VSEAL
-   (135 characters)
+1. Verifiable audit trails for AI agents. Every action recorded, high-risk actions approved by passkey, every hour sealed and signed. Open source. $VSEAL
+   (150 characters) ← recommended
 
-2. Your AI agent acts. Verum keeps the record: hash-chained receipts, passkey approvals, signed hourly seals. Open source. $VSEAL
-   (126 characters)
+2. Accountability infrastructure for AI agents. Tamper-evident records, human approval for high-risk actions, independently verifiable. $VSEAL
+   (139 characters)
 
-3. Logs can be edited. Seals can't.
-   Tamper-evident receipts for every AI agent action. Verify it yourself. $VSEAL
-   (110 characters)
+3. The flight recorder for AI agents. Tamper-evident receipts, passkey approvals and signed hourly seals. Open source. $VSEAL
+   (122 characters)
 
-4. Every agent action, recorded and sealed. Receipts you can verify, rules it can't skip. $VSEAL
-   (93 characters)
-
-5. Seen. Signed. Set in stone. The flight recorder for AI agents. $VSEAL
-   (69 characters)
+4. Seen. Signed. Set in stone.
+   Verifiable records for every action an AI agent takes. $VSEAL
+   (89 characters)
 
 Location field: verumseal.xyz
 Website field: https://verumseal.xyz
-Header: brand-kit/banner/verum-banner-4500x1500.jpg (upload; X shrinks it to 1500x500)
+Header: brand-kit/banner/verum-banner-4500x1500.jpg
 Avatar: brand-kit/logo/verum-avatar-2000.png
 
-After launch, swap the bio ending to: ... $VSEAL is live · CA pinned
+After launch, end the bio with: $VSEAL · CA pinned
 
 ---
 
 ## 2. Pinned post (before launch)
 
-Your AI agent just paid an invoice.
+AI agents now act on our behalf: they send email, move data and make payments.
 
-Can you prove what it saw, which rule allowed it, and who signed off?
+When something goes wrong, the question is simple. What did the agent see, which rule allowed the action, and who approved it?
 
-Verum records every agent action as a hash-chained receipt, holds risky ones for your passkey, and seals the record every hour.
+Verum answers that with evidence. Every action becomes a tamper-evident receipt, high-risk actions require passkey approval, and every hour the record is sealed and signed.
 
-Seen. Signed. Set in stone.
 verumseal.xyz
 
 ---
 
-## 3. Intro thread (post once, before launch)
+## 3. Introduction thread (post once, before launch)
 
 1/
-AI agents now read email, move files and pay invoices.
-When one gets it wrong, the logs are all you have. And logs can be edited.
-Meet Verum, the flight recorder for AI agents. 🧵
+AI agents are moving from answering questions to taking actions: sending email, editing files, paying invoices.
+Most of those actions leave only an ordinary log, and ordinary logs can be edited.
+Verum is the flight recorder for AI agents.
 
 2/
-Point your agent at the Verum proxy. From then on, every model call and every tool call becomes a receipt.
+Verum sits between the agent and its model and tools. Every model call and every tool call is written down as a receipt, in order.
 
 3/
-Each receipt carries the hash of the one before it.
-Delete or change a single line and the chain breaks exactly there, where anyone can see it.
+Each receipt includes the hash of the receipt before it. If a single entry is altered or removed, the chain breaks at that exact point, and any verifier can see where.
 
 4/
-Not every action is equal.
-Routine work goes straight through. High and critical actions, like paying a brand-new account, wait until you approve them with a passkey.
+Actions are classified by risk. Routine actions proceed. High and critical actions, such as a payment to a new account, are held until the owner approves them with a passkey.
 
 5/
-Every hour the new receipts fold into one Merkle root, signed with ed25519 and published.
-Take any receipt and check it against the seal yourself. No need to trust us.
+Every hour, new receipts are combined into one Merkle root and signed with ed25519. The seals are public, so anyone can verify a receipt independently, without relying on Verum.
 
 6/
-Two lines of config: the proxy for model calls, the MCP server for tools.
-The code is open: github.com/verumseal/verum
+Integration takes two lines of configuration: one for model calls, one for tools via MCP.
+The code is open source: github.com/verumseal/verum
 
 7/
 Seen. Signed. Set in stone.
-verumseal.xyz · $VSEAL soon
+verumseal.xyz
 
 ---
 
-## 4. Launch post (CA post, pin it)
+## 4. Launch post (pin it, replaces the pre-launch pin)
 
 $VSEAL is live.
 
-Verum is the flight recorder for AI agents: every action becomes a hash-chained receipt, risky ones wait for your passkey, and every hour the record is sealed.
+Verum provides verifiable audit trails for AI agents: tamper-evident receipts for every action, passkey approval for high-risk actions, and a signed seal every hour.
 
 CA: [CA]
 
-verumseal.xyz
-github.com/verumseal/verum
+Website: verumseal.xyz
+Code: github.com/verumseal/verum
 
 ---
 
 ## 5. Telegram / Discord
 
-Group name: Verum | $VSEAL
+Group name: Verum ($VSEAL)
 
 Description (Telegram max 255):
-The flight recorder for AI agents. Hash-chained receipts, passkey approvals, hourly signed seals. Open source. $VSEAL
+Verifiable audit trails for AI agents. Tamper-evident receipts, passkey approvals and signed hourly seals. Open source.
 verumseal.xyz · x.com/verumxyz
+(150 characters)
 
 Welcome / pinned message:
-Welcome to Verum.
+Welcome to the Verum community.
 
-Verum records every model call and tool call an AI agent makes as a receipt chained to the one before it. Risky actions wait for a passkey approval, and every hour the receipts are sealed into one signed Merkle root anyone can check.
+Verum records every action an AI agent takes as a tamper-evident receipt. High-risk actions require the owner's passkey approval, and every hour the record is sealed into a signed Merkle root that anyone can verify.
 
+Official links:
 Website: https://verumseal.xyz
 Public seals: https://verumseal.xyz/seals/
 GitHub: https://github.com/verumseal/verum
 X: https://x.com/verumxyz
-CA: [CA, only after launch]
+Contract: [CA, posted here only after launch]
 
-Rules: no spam, no DMs offering help (admins never DM first), no price talk spam. Only trust links posted here and on @verumxyz.
+Please note: the team will never message you first or ask for funds, keys or seed phrases. Only trust links posted in this channel and on @verumxyz.
 
 ---
 
 ## 6. About (website, launchpad, CoinGecko / DexScreener)
 
-Short (launchpad description, max ~200):
-Verum is the flight recorder for AI agents: every action becomes a hash-chained receipt, risky ones wait for a passkey, and every hour the record is sealed. Open source.
+Short (launchpad, max ~200):
+Verum provides verifiable audit trails for AI agents: tamper-evident receipts for every action, passkey approval for high-risk actions, and a signed seal every hour. Open source.
+(178 characters)
 
 Long:
-Verum is a tamper-evident record for AI agents.
+Verum is accountability infrastructure for AI agents.
 
-Point your agent at the Verum proxy and add its MCP server, and every model call and tool call becomes a receipt. Each receipt carries the hash of the one before it, so a deleted or edited entry breaks the chain where anyone can see it.
+As agents take real actions, from sending email to making payments, their owners need a record that cannot be quietly changed. Verum provides one.
 
-Actions are sorted by risk. Routine ones go straight through; high and critical ones, like paying a new account, wait until the owner approves them with a passkey.
+Record. Every model call and tool call passes through the Verum proxy and is stored as a receipt. Each receipt includes the hash of the previous one, so any edit or deletion breaks the chain at the exact point it happened.
 
-Every hour Verum seals the new receipts into a single Merkle root and signs it with ed25519. Anyone can take a receipt and check it against the public seal, without trusting Verum. On-chain anchoring of the seals is built in and switches on when the anchor contract is deployed.
+Approve. Actions are classified by risk. Routine actions proceed automatically. High and critical actions, such as payments to new accounts, wait for the owner's passkey approval.
 
-Logs can be edited. Seals can't.
+Seal. Every hour, new receipts are combined into a Merkle root and signed with ed25519. Seals are public, so any receipt can be verified independently. On-chain anchoring is built in and is enabled once the anchor contract is deployed.
+
+Verum is open source and integrates with two lines of configuration.
 
 Links for DexScreener / CoinGecko forms:
 Website: https://verumseal.xyz
@@ -155,24 +151,23 @@ Repo description (set): Verum: the flight recorder for AI agents. Hash-chained r
 
 ---
 
-## 8. Taglines (for images, replies, headers)
+## 8. Taglines
 
 - Seen. Signed. Set in stone.
-- Logs can be edited. Seals can't.
-- A record your agent can't rewrite.
-- Every action. Every receipt.
-- Don't trust. Check.
-- One hour. One seal.
+- Verifiable audit trails for AI agents.
+- A record your agent cannot rewrite.
+- Logs can be edited. Seals cannot.
+- Verify, don't trust.
 
 ---
 
 ## 9. Bahasa Indonesia
 
 Bio singkat:
-Perekam aksi untuk AI agent. Setiap aksi jadi receipt yang saling terkunci, aksi berisiko wajib persetujuan passkey, dan tiap jam disegel. $VSEAL
+Jejak audit yang dapat diverifikasi untuk AI agent. Setiap aksi tercatat, aksi berisiko disetujui lewat passkey, dan disegel setiap jam. $VSEAL
 
 Penjelasan:
-Verum mencatat setiap aksi AI agent jadi receipt yang saling terkunci. Aksi berisiko harus disetujui lewat passkey, dan tiap jam catatannya disegel jadi satu bukti yang bisa dicek siapa saja. Kodenya open source di GitHub. $VSEAL
+Verum adalah infrastruktur akuntabilitas untuk AI agent. Setiap aksi agent dicatat sebagai receipt yang tidak bisa diubah diam-diam, aksi berisiko tinggi menunggu persetujuan pemilik lewat passkey, dan setiap jam catatan disegel serta ditandatangani sehingga siapa pun dapat memverifikasinya. Kodenya open source. $VSEAL
 
 ---
 
