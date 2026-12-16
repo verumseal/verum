@@ -18,3 +18,6 @@ marketing/
 
 # local art sources
 _art/
+
+# local backups and deploy bundles (contain secrets)
+_backups/
