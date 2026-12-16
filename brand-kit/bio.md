@@ -1,6 +1,7 @@
 # Verum: bio and profile copy
 
 Website: https://verumseal.xyz
+GitHub: https://github.com/verumseal/verum
 Ticker: $VSEAL (contract not deployed yet, so do not post a CA until it is)
 
 ---
@@ -30,6 +31,7 @@ Website field: https://verumseal.xyz
 Verum is a recorder for AI agents. Every model call and tool call becomes a receipt, each one chained to the last. Risky actions wait for a passkey approval, and every hour the receipts are sealed into one Merkle root that anyone can check.
 
 Website: verumseal.xyz
+GitHub: https://github.com/verumseal/verum
 Ticker: $VSEAL
 
 ---
@@ -48,6 +50,7 @@ Logs can be edited. Seals can't.
 
 Website: https://verumseal.xyz
 Public seals: https://verumseal.xyz/seals/
+GitHub (open source): https://github.com/verumseal/verum
 Ticker: $VSEAL
 
 ---
