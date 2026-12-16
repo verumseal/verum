@@ -11,7 +11,7 @@ Every model call and tool call your agent makes becomes a receipt in a hash chai
 Needs Node.js 23.6 or newer.
 
 ```
-npm install -g verum-protocol
+npm install -g verumseal
 verum-server          # dashboard on http://localhost:5940/app/, proxy on /v1/messages
 verum-mcp             # MCP server for tool calls
 verum                 # CLI: verify, chain, seal, replay, shred
