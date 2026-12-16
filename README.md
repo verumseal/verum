@@ -1,6 +1,8 @@
 # Verum
 
-**Website:** https://verumseal.xyz · **Public seals:** https://verumseal.xyz/seals/ · **Token:** $VSEAL · **X:** [@verumxyz](https://x.com/verumxyz)
+[![npm](https://img.shields.io/npm/v/verumseal?color=b0894a&label=npm)](https://www.npmjs.com/package/verumseal) [![license](https://img.shields.io/badge/license-MIT-b0894a)](LICENSE)
+
+**Website:** https://verumseal.xyz · **Public seals:** https://verumseal.xyz/seals/ · **Token:** $VSEAL · **X:** [@verumxyz](https://x.com/verumxyz) · **npm:** [verumseal](https://www.npmjs.com/package/verumseal)
 
 A black box recorder for AI agents that are allowed to act.
 

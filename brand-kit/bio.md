@@ -4,6 +4,7 @@ Website: https://verumseal.xyz
 Public seals: https://verumseal.xyz/seals/
 GitHub: https://github.com/verumseal/verum
 X: https://x.com/verumxyz (@verumxyz)
+npm: https://www.npmjs.com/package/verumseal (npm i -g verumseal)
 Ticker: $VSEAL (contract not deployed yet, so do not post a CA until it is)
 
 Tone: calm, precise, factual. Say what Verum does, not how big it will be. No hype words, no emoji, no price talk.
