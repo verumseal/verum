@@ -11,7 +11,7 @@ const TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523
 const DEAD = new Set(["0x000000000000000000000000000000000000dead", "0x0000000000000000000000000000000000000000"]);
 const topicAddr = (t?: string) => (t ? "0x" + t.slice(-40).toLowerCase() : "");
 
-export type Burn = { tx: string; amount: string; to: string; from: string; block: number; at: number };
+export type Burn = { tx: string; amount: string; to: string; from: string; block: number; at: number; kind?: "dev" | "buyback"; eth?: string; usd?: number | null };
 export const EXPLORER = PAY_CHAIN.explorer;
 
 /** Read a burn tx on chain: it must have succeeded and moved the CA token to a dead address. */

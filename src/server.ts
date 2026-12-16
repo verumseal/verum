@@ -17,7 +17,8 @@ import { sealDue, retryAnchors, listSeals, sealerPubHex, PERIOD_SEC, anchorConfi
 import { verifyReceipt, proofFor } from "./verifier.ts";
 import { handleMessages, mockRespond, mockSSE, replay, PORT } from "./proxy.ts";
 import { PKG_ROOT } from "./paths.ts";
-import { adminEnabled, adminPasswordOk, createAdminSession, adminFrom, endAdminSession, adminCookie, clearAdminCookie, getSite, saveSite, addBurn, removeBurn, burnedTotal } from "./admin.ts";
+import { adminEnabled, adminPasswordOk, createAdminSession, adminFrom, endAdminSession, adminCookie, clearAdminCookie, getSite, saveSite, addBurn, addBuyback, removeBurn, burnedTotal } from "./admin.ts";
+import { tokenMarket, buybackQuote, burnCheck, deadBalance } from "./studio.ts";
 import { EXPLORER as BURN_EXPLORER } from "./burns.ts";
 import { parseMemories } from "./memory.ts";
 
@@ -165,7 +166,18 @@ async function api(req: any, res: any, url: URL) {
     if (p === "/api/admin/logout" && m === "POST") { endAdminSession(req); res.setHeader("set-cookie", clearAdminCookie(SECURE)); return json(res, 200, { ok: true }); }
     if (!adminFrom(req)) return json(res, 401, { error: "Sign in to the admin panel." });
     if (p === "/api/admin/site" && m === "GET") return json(res, 200, getSite());
-    if (p === "/api/admin/site" && m === "PUT") return json(res, 200, saveSite(await readBody(req)));
+    if (p === "/api/admin/site" && m === "PUT") return json(res, 200, saveSite({ ...getSite(), ...(await readBody(req)) }));
+    if (p === "/api/admin/state" && m === "GET") {
+      const s = getSite();
+      return json(res, 200, { ...s, burned_total: burnedTotal(s), dead_balance: await deadBalance(s.ca), explorer: BURN_EXPLORER,
+        engine: { seals: listSeals().length, last_seal: listSeals()[0]?.period_start ?? null, anchor: !!anchorConfig(),
+          passkeys: (db.prepare("SELECT count(*) n FROM credentials").get() as any).n } });
+    }
+    if (p === "/api/admin/market" && m === "GET") return json(res, 200, await tokenMarket(getSite().ca));
+    if (p === "/api/admin/buyback/quote" && m === "POST") return json(res, 200, await buybackQuote(getSite().ca, await readBody(req)));
+    if (p === "/api/admin/buyback/record" && m === "POST") return json(res, 200, await addBuyback((await readBody(req)).tx));
+    if (p === "/api/admin/burn-check" && m === "POST") return json(res, 200, await burnCheck(getSite().ca, await readBody(req)));
+    if (p === "/api/admin/log" && m === "POST") { const b = await readBody(req); console.warn("[studio]", String(b?.step || "").slice(0, 40), String(b?.error || "").slice(0, 300), String(b?.wallet || "").slice(0, 40)); return json(res, 200, { ok: true }); }
     if (p === "/api/admin/burns" && m === "POST") return json(res, 200, await addBurn((await readBody(req)).tx));
     if (p === "/api/admin/burns" && m === "DELETE") return json(res, 200, removeBurn((await readBody(req)).tx));
     return json(res, 404, { error: "not found" });

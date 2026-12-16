@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { isAddress, getAddress } from "viem";
 import { DATA } from "./store.ts";
 import { readBurn, type Burn } from "./burns.ts";
+import { readBuyback } from "./studio.ts";
 
 const PASS_FILE = join(DATA, "admin.json"), SITE_FILE = join(DATA, "site.json");
 const COOKIE = "verum_admin", TTL_MS = 8 * 3600_000;
@@ -75,11 +76,22 @@ export async function addBurn(tx: unknown): Promise<Site> {
   const site = getSite();
   const t = String(tx || "").trim().toLowerCase();
   if (site.burns.some((x) => x.tx === t)) throw new Error("This burn is already logged.");
-  const burn = await readBurn(site.ca, t);
+  const burn: Burn = { ...(await readBurn(site.ca, t)), kind: "dev" };
   const next: Site = { ...getSite(), updated: Date.now() };
   next.burns = [...next.burns.filter((x) => x.tx !== burn.tx), burn].sort((a, b) => a.at - b.at);
   writeFileSync(SITE_FILE, JSON.stringify(next, null, 2));
   return next;
+}
+/** Log a buyback & burn made from the studio, after checking it on chain. */
+export async function addBuyback(tx: unknown): Promise<Burn> {
+  const site = getSite();
+  const t = String(tx || "").trim().toLowerCase();
+  if (site.burns.some((x) => x.tx === t)) throw new Error("This buyback is already logged.");
+  const burn = await readBuyback(site.ca, t);
+  const next: Site = { ...getSite(), updated: Date.now() };
+  next.burns = [...next.burns.filter((x) => x.tx !== burn.tx), burn].sort((a, b) => a.at - b.at);
+  writeFileSync(SITE_FILE, JSON.stringify(next, null, 2));
+  return burn;
 }
 export function removeBurn(tx: unknown): Site {
   const t = String(tx || "").trim().toLowerCase();
