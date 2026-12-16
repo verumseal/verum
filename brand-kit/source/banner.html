@@ -19,6 +19,10 @@
   .tab b{position:absolute;right:8px;bottom:7px;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f7da92,#b07a26 60%,#5a3a10)}
   .tab u{position:absolute;right:9px;top:9px;width:6px;height:6px;border-radius:50%;background:var(--c,#8fd18a);box-shadow:0 0 6px var(--c,#8fd18a)}
   .dust{position:absolute;border-radius:50%;background:#ffe3a6;box-shadow:0 0 6px 1px rgba(255,210,120,.8)}
+  .domain{position:absolute;z-index:1;right:42px;bottom:26px;display:flex;align-items:center;gap:12px;font-family:"Bodoni MT",Georgia,serif;font-size:21px;letter-spacing:.14em;
+    color:#f3d58f;text-shadow:0 1px 0 rgba(0,0,0,.6),0 0 14px rgba(255,200,110,.35)}
+  .domain:after{content:"";position:absolute;inset:-26px -50px -30px -40px;z-index:-1;background:radial-gradient(ellipse at 60% 60%,rgba(6,4,2,.78),rgba(6,4,2,0) 70%)}
+  .domain:before{content:"";width:46px;height:1px;background:linear-gradient(90deg,rgba(246,212,136,0),rgba(246,212,136,.9))}
   .grain{position:absolute;inset:0;opacity:.08;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E")}
 </style></head><body>
 <div id="b">
@@ -30,6 +34,7 @@
   <div id="tabs"></div>
   <img class="seal" src="seal-full.png">
   <div id="dust"></div>
+  <div class="domain">verumseal.xyz</div>
   <div class="grain"></div>
 </div>
 <script>
