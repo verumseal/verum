@@ -1,5 +1,7 @@
 # Verum
 
+**Website:** https://verumseal.xyz · **Public seals:** https://verumseal.xyz/seals/ · **Token:** $VSEAL
+
 A black box recorder for AI agents that are allowed to act.
 
 Every model call and tool call your agent makes becomes a receipt in a hash chain, bound to the prompt and memory the model saw. Payments above your limit wait for your passkey. Every period the receipts are sealed into a signed Merkle root and anchored on-chain. Any receipt can be verified, and any decision replayed with or without a suspect memory.

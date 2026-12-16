@@ -198,11 +198,11 @@ code { font-family: var(--mono); font-size: .92em; }
 .code .c { color: var(--dim); }
 
 .footer { border-radius: 18px; padding: 30px 44px; background: rgba(28, 23, 17, .6); }
-.footer-top { display: grid; grid-template-columns: 1fr 380px auto; align-items: start; gap: 32px; padding-bottom: 40px; border-bottom: 1px solid var(--line); }
+.footer-top { display: grid; grid-template-columns: 1fr 520px auto; align-items: start; gap: 32px; padding-bottom: 40px; border-bottom: 1px solid var(--line); }
 .logo-lg { font-size: 38px; }
 .logo-lg img { width: 60px; height: 60px; }
 .brand p { margin-top: 8px; font-size: 16px; color: rgba(255, 255, 255, .78); }
-.cols { display: grid; grid-template-columns: 1fr 1fr; }
+.cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .col { display: flex; flex-direction: column; gap: 13px; }
 .col h4 { font-size: 16.5px; font-weight: 600; }
 .col a { font-size: 15.5px; color: rgba(255, 255, 255, .7); transition: color .2s; }
