@@ -257,9 +257,9 @@ test("site admin: only a hash of the password is kept, and the CA is validated",
   assert.ok(!rf(join(dir, "admin.json"), "utf8").includes("correct-horse"));
   assert.throws(() => ad.saveSite({ ca: "0x12" }), /0x contract address/);
   assert.throws(() => ad.saveSite({ ca: "", launch_url: "javascript:alert(1)" }), /https/);
-  const s = ad.saveSite({ ca: "0x7a4c1df9731bd9cae5f937e58e80928be2ecb4c0", ticker: "verum", launch_url: "https://pons.example/token" });
+  const s = ad.saveSite({ ca: "0x7a4c1df9731bd9cae5f937e58e80928be2ecb4c0", ticker: "vseal", launch_url: "https://pons.example/token" });
   assert.match(s.ca, /^0x[0-9a-fA-F]{40}$/);
   assert.equal(s.ca.toLowerCase(), "0x7a4c1df9731bd9cae5f937e58e80928be2ecb4c0");
-  assert.equal(s.ticker, "$VERUM");
+  assert.equal(s.ticker, "$VSEAL");
   assert.deepEqual(ad.getSite().ca, s.ca);
 });

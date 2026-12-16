@@ -10,8 +10,8 @@ describe("VerumToken", () => {
 
   it("has the right name, symbol, decimals and supply", async () => {
     const { token, owner } = await deploy();
-    expect(await token.name()).to.equal("Verum Protocol");
-    expect(await token.symbol()).to.equal("VERUM");
+    expect(await token.name()).to.equal("Verum Seal");
+    expect(await token.symbol()).to.equal("VSEAL");
     expect(await token.decimals()).to.equal(18n);
     const supply = ethers.parseEther("1000000000");
     expect(await token.totalSupply()).to.equal(supply);
