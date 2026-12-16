@@ -176,7 +176,7 @@ github.com/verumseal/verum`;
 
   $("#login").onsubmit = async (e) => {
     e.preventDefault();
-    try { await api("login", { method: "POST", body: JSON.stringify({ password: $("#pw").value }) }); $("#pw").value = ""; showPanel(await api("site")); }
+    try { await api("login", { method: "POST", body: JSON.stringify({ password: $("#pw").value.trim() }) }); $("#pw").value = ""; showPanel(await api("site")); }
     catch (err) { say($("#loginMsg"), err.message); }
   };
   $("#panel").onsubmit = async (e) => {
