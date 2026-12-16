@@ -28,3 +28,4 @@ konten-x/
 # local publish helper (has local paths)
 publish-cli.ps1
 set-admin-password.ps1
+show-admin-password.ps1
