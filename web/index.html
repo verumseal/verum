@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Verum — a record your agent can't rewrite</title>
-<meta name="description" content="Verum records every model and tool call your AI agent makes, holds risky actions for your passkey and seals the record on-chain every hour.">
+<meta name="description" content="Verum records every model and tool call your AI agent makes, holds risky actions for your passkey and seals the record every hour in a signed Merkle root.">
 <link rel="icon" type="image/png" href="img/seal-mark-128.png">
 <link rel="apple-touch-icon" href="img/seal-mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,7 +36,7 @@
     <div class="hero-copy reveal">
       <p class="eyebrow">A flight recorder for AI agents</p>
       <h1>Your agent acts.<br><em>Verum</em> keeps the record.</h1>
-      <p class="lede">Every model call and tool call becomes a hash-chained receipt. Risky actions wait for your passkey. Each hour the record is sealed on-chain, so nobody can rewrite it later, us included.</p>
+      <p class="lede">Every model call and tool call becomes a hash-chained receipt. Risky actions wait for your passkey. Each hour the record is sealed into a signed Merkle root, so nobody can quietly rewrite it later, us included.</p>
       <div class="hero-actions">
         <a href="app/" class="btn btn-light">Open the dashboard</a>
         <a href="seals/" class="btn btn-ghost">Verify a receipt</a>
@@ -110,7 +110,7 @@
       <article class="step">
         <div class="frame"><img src="img/art/seal.webp" alt="Thomas Cole, The Course of Empire: Desolation (detail)" width="900" height="1136" loading="lazy"></div>
         <header><h3>Seal</h3><span>IV</span></header>
-        <p>Each period's receipts fold into a Merkle root, signed with ed25519 and anchored on-chain.</p>
+        <p>Each period's receipts fold into a Merkle root, signed with ed25519 and published. On-chain anchoring switches on when the anchor contract goes live.</p>
       </article>
       <article class="step">
         <div class="frame"><img src="img/art/replay.webp" alt="Gerard ter Borch, The Letter" width="900" height="1136" loading="lazy"></div>
@@ -210,16 +210,13 @@ claude mcp add verum -- node src/mcp-server.ts</pre>
         <a href="app/" class="btn btn-dark btn-sq">Open the dashboard</a>
       </div>
       <div class="footer-bottom">
-        <form class="ask" id="ask" novalidate>
+        <div class="ask" id="ask">
           <strong>Questions?</strong>
           <div>
-            <div class="line-input">
-              <input type="email" placeholder="you@company.com" aria-label="Your email">
-              <button aria-label="Send"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-            </div>
-            <small class="hint">Leave your email and we will write back.</small>
+            <a class="ask-link" href="https://github.com/verumseal/verum/issues" target="_blank" rel="noopener">Open an issue on GitHub →</a>
+            <small class="hint">X and Telegram links go up at launch.</small>
           </div>
-        </form>
+        </div>
         <small class="legal">© 2026 Verum · Open source on <a href="https://github.com/verumseal/verum">GitHub</a> · Built on the MIT-licensed Mnemos engine · Paintings: public domain (<a href="img/art/CREDITS.md">credits</a>) · The bank here is a mock, no real money moves.</small>
       </div>
     </footer>

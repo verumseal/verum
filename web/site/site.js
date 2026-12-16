@@ -66,11 +66,4 @@
     }
   }).catch(() => {});
 
-  // contact form is front-end only for now
-  const ask = $("ask"), input = ask.querySelector("input"), hint = ask.querySelector(".hint");
-  ask.addEventListener("submit", (e) => {
-    e.preventDefault();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value.trim())) { hint.textContent = "That email doesn't look right. Try again?"; input.focus(); return; }
-    hint.textContent = "Thanks. We'll write back soon."; ask.reset();
-  });
 })();

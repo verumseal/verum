@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Public seals · Verum</title>
-<meta name="description" content="Every hourly seal of Verum receipts, signed and anchored on Robinhood Chain. Verify any receipt id.">
+<meta name="description" content="Every hourly seal of Verum receipts, signed with ed25519. Verify any receipt id.">
 <link rel="icon" type="image/png" href="../img/seal-mark-128.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -68,7 +68,7 @@
 
   <section class="card" aria-labelledby="v-h">
     <h2 id="v-h">Verify a receipt</h2>
-    <p>Paste a receipt id (it starts with <span class="mono">act_</span>). The engine checks its hash, its link in the chain, its Merkle proof, the seal signature and the root on-chain.</p>
+    <p>Paste a receipt id (it starts with <span class="mono">act_</span>). The engine checks its hash, its link in the chain, its Merkle proof and the seal signature, plus the root on-chain once anchoring is live.</p>
     <form id="vf"><input id="vid" placeholder="act_…" pattern="act_[A-Za-z0-9_]+" required aria-label="Receipt id" spellcheck="false"><button id="vb">Verify</button></form>
     <div id="vout" aria-live="polite"></div>
   </section>
