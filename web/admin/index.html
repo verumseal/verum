@@ -14,7 +14,7 @@
   * { box-sizing: border-box; }
   body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; color: var(--ink); font: 15px/1.5 "Inter", system-ui, sans-serif;
     background: radial-gradient(ellipse at 50% 0%, #fffaf0 0%, #f6ead2 60%, #efe0c2 100%); }
-  .card { width: min(520px, 100%); background: rgba(255, 252, 245, .92); border: 1px solid var(--line); border-radius: 22px; padding: 32px; box-shadow: 0 20px 60px rgba(90, 60, 20, .12); }
+  .card { width: min(640px, 100%); background: rgba(255, 252, 245, .92); border: 1px solid var(--line); border-radius: 22px; padding: 32px; box-shadow: 0 20px 60px rgba(90, 60, 20, .12); }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; margin-bottom: 22px; }
   .brand img { width: 34px; height: 34px; }
   .eyebrow { font: 500 11px "JetBrains Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin: 0 0 6px; }
@@ -34,6 +34,19 @@
   .msg.ok { color: var(--green); }
   .live { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 13px; color: var(--soft); }
   .live a { color: var(--ink); }
+  section { margin-top: 30px; padding-top: 24px; border-top: 1px solid var(--line); }
+  section h2 { font: 400 28px/1.1 "Instrument Serif", serif; margin: 0 0 6px; }
+  section p.note { color: var(--soft); margin: 0 0 12px; font-size: 13.5px; }
+  ol.check { list-style: none; padding: 0; margin: 0; }
+  ol.check li { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; font-size: 14px; }
+  ol.check input { width: 18px; height: 18px; margin-top: 2px; flex: none; accent-color: var(--gold); }
+  ol.check li.done span { color: var(--soft); text-decoration: line-through; }
+  .burns { margin: 12px 0 0; padding: 0; list-style: none; font-size: 13.5px; }
+  .burns li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+  .burns a { color: var(--ink); font: 500 12.5px "JetBrains Mono", monospace; }
+  .burns button { padding: 4px 12px; min-height: 0; font-size: 12px; }
+  .total { font-weight: 600; margin-top: 10px; }
+  textarea { width: 100%; min-height: 150px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: #fff; font: 13.5px/1.5 "Inter", sans-serif; color: var(--ink); resize: vertical; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -46,7 +59,7 @@
     <h1>Sign in</h1>
     <p class="lede">Publish the token CA and links on the landing page.</p>
     <label for="pw">Password</label>
-    <input id="pw" type="password" autocomplete="current-password" inputmode="numeric" required>
+    <input id="pw" type="password" autocomplete="current-password" required>
     <div class="row"><button type="submit">Sign in</button></div>
     <p class="msg" id="loginMsg" role="status"></p>
   </form>
@@ -63,10 +76,42 @@
     <input id="launch" placeholder="https://…" spellcheck="false" autocomplete="off">
     <label for="chart">Chart link <small>(DEX chart, optional)</small></label>
     <input id="chart" placeholder="https://…" spellcheck="false" autocomplete="off">
+    <label for="launchAt">Launch time <small>(your local time; the site shows a countdown until the CA is saved)</small></label>
+    <input id="launchAt" type="datetime-local">
     <div class="row"><button type="submit" id="save">Save and publish</button><button type="button" class="ghost" id="out">Sign out</button></div>
     <p class="msg" id="panelMsg" role="status"></p>
     <p class="live" id="live"></p>
   </form>
+
+  <div id="extras" hidden>
+    <section>
+      <p class="eyebrow">Launch day</p>
+      <h2>Checklist</h2>
+      <p class="note">Ticks are kept in this browser only.</p>
+      <ol class="check" id="checklist"></ol>
+    </section>
+
+    <section>
+      <p class="eyebrow">Post</p>
+      <h2>CA post for X</h2>
+      <p class="note">Filled from the saved CA. Check it, then open X with the text ready. Attach <b>2-launch/L01-VIDEO-demo-ca-post.mp4</b> and pin the post.</p>
+      <textarea id="xText" spellcheck="false"></textarea>
+      <div class="row"><button type="button" id="xPost">Post on X</button><button type="button" class="ghost" id="xCopy">Copy text</button></div>
+      <p class="msg" id="xMsg" role="status"></p>
+    </section>
+
+    <section>
+      <p class="eyebrow">Dev burn</p>
+      <h2>Burns</h2>
+      <p class="note">Burn from your own wallet (send the tokens to 0x000000000000000000000000000000000000dEaD), then paste the transaction hash. It is checked on chain before it shows on the site.</p>
+      <label for="burnTx">Burn transaction hash</label>
+      <input id="burnTx" class="mono" placeholder="0x…" spellcheck="false" autocomplete="off">
+      <div class="row"><button type="button" id="burnAdd">Check and log burn</button></div>
+      <p class="msg" id="burnMsg" role="status"></p>
+      <ul class="burns" id="burns"></ul>
+      <p class="total" id="burnTotal"></p>
+    </section>
+  </div>
 </main>
 <script>
   const $ = (s) => document.querySelector(s);
@@ -77,12 +122,57 @@
     return out;
   };
   const say = (el, text, ok) => { el.textContent = text; el.className = "msg " + (ok ? "ok" : "err"); };
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const EXPL = "https://robinhoodchain.blockscout.com";
+  const localInput = (ms) => { if (!ms) return ""; const d = new Date(ms); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
+  const fmt = (n) => Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 });
+  let SITE = {};
+  const CHECK = [
+    "Admin password set and this panel opens",
+    "Launch time saved (countdown shows on the site)",
+    "Token created on Pons: name Verum, ticker VSEAL, logo verumseal.xyz/img/token-logo.png",
+    "CA copied from Pons and saved here, checked letter by letter",
+    "Launch link (Pons page) and chart link saved",
+    "CA post on X with L01 video, pinned",
+    "Dev burn sent from the deployer wallet",
+    "Burn tx logged below and visible on the site",
+    "Burn post on X (5-burn/B01 video + tx link)",
+  ];
+  const drawCheck = () => {
+    const done = JSON.parse(localStorage.getItem("verum-check") || "[]");
+    $("#checklist").innerHTML = CHECK.map((t, i) => `<li class="${done.includes(i) ? "done" : ""}"><input type="checkbox" data-i="${i}" ${done.includes(i) ? "checked" : ""} id="c${i}"><label for="c${i}" style="margin:0;font-weight:400;font-size:14px"><span>${esc(t)}</span></label></li>`).join("");
+    $("#checklist").querySelectorAll("input").forEach((b) => (b.onchange = () => {
+      const cur = new Set(JSON.parse(localStorage.getItem("verum-check") || "[]"));
+      b.checked ? cur.add(+b.dataset.i) : cur.delete(+b.dataset.i);
+      localStorage.setItem("verum-check", JSON.stringify([...cur])); drawCheck();
+    }));
+  };
+  const xText = (s) => `${s.ticker || "$VSEAL"} is live.
+
+Verum provides verifiable audit trails for AI agents: tamper-evident receipts for every action, passkey approval for high-risk actions, and a signed seal every hour.
+
+CA: ${s.ca || "[save the CA first]"}
+
+verumseal.xyz
+github.com/verumseal/verum`;
+  const drawBurns = (s) => {
+    const b = s.burns || [];
+    $("#burns").innerHTML = b.map((x) => `<li><span>${fmt(x.amount)} ${esc(s.ticker)} · ${new Date(x.at).toLocaleString()}<br><a href="${EXPL}/tx/${esc(x.tx)}" target="_blank" rel="noopener">${esc(x.tx.slice(0, 18))}…</a></span><button type="button" class="ghost" data-tx="${esc(x.tx)}">Remove</button></li>`).join("");
+    $("#burnTotal").textContent = b.length ? `Total burned: ${fmt(b.reduce((a, x) => a + Number(x.amount), 0))} ${s.ticker}` : "No burns logged yet.";
+    $("#burns").querySelectorAll("button").forEach((btn) => (btn.onclick = async () => {
+      try { const r = await api("burns", { method: "DELETE", body: JSON.stringify({ tx: btn.dataset.tx }) }); fill(r); say($("#burnMsg"), "Removed from the site.", true); }
+      catch (err) { say($("#burnMsg"), err.message); }
+    }));
+  };
   const fill = (s) => {
+    SITE = s; $("#extras").hidden = false; drawCheck(); drawBurns(s);
+    if (!$("#xText").dataset.edited) $("#xText").value = xText(s);
+    $("#launchAt").value = localInput(s.launch_at);
     $("#ca").value = s.ca || ""; $("#ticker").value = s.ticker || ""; $("#launch").value = s.launch_url || ""; $("#chart").value = s.chart_url || "";
     $("#live").innerHTML = s.updated ? `Last published ${new Date(s.updated).toLocaleString()}. <a href="/" target="_blank" rel="noopener">Open the site</a>` : `<a href="/" target="_blank" rel="noopener">Open the site</a>`;
   };
   const showPanel = (s) => { $("#login").hidden = true; $("#panel").hidden = false; fill(s); };
-  const showLogin = () => { $("#panel").hidden = true; $("#login").hidden = false; $("#pw").focus(); };
+  const showLogin = () => { $("#panel").hidden = true; $("#extras").hidden = true; $("#login").hidden = false; $("#pw").focus(); };
 
   $("#login").onsubmit = async (e) => {
     e.preventDefault();
@@ -92,10 +182,22 @@
   $("#panel").onsubmit = async (e) => {
     e.preventDefault(); $("#save").disabled = true;
     try {
-      const s = await api("site", { method: "PUT", body: JSON.stringify({ ca: $("#ca").value, ticker: $("#ticker").value, launch_url: $("#launch").value, chart_url: $("#chart").value }) });
-      fill(s); say($("#panelMsg"), "Published.", true);
+      const s = await api("site", { method: "PUT", body: JSON.stringify({ ca: $("#ca").value, ticker: $("#ticker").value, launch_url: $("#launch").value, chart_url: $("#chart").value, launch_at: $("#launchAt").value ? new Date($("#launchAt").value).getTime() : 0 }) });
+      delete $("#xText").dataset.edited; fill(s); say($("#panelMsg"), "Published.", true);
     } catch (err) { if (err.status === 401) showLogin(); say($("#panelMsg"), err.message); }
     $("#save").disabled = false;
+  };
+  $("#xText").oninput = () => ($("#xText").dataset.edited = "1");
+  $("#xPost").onclick = () => {
+    if (!SITE.ca) return say($("#xMsg"), "Save the CA first.");
+    window.open("https://x.com/intent/post?text=" + encodeURIComponent($("#xText").value), "_blank", "noopener");
+  };
+  $("#xCopy").onclick = async () => { try { await navigator.clipboard.writeText($("#xText").value); say($("#xMsg"), "Copied.", true); } catch { say($("#xMsg"), "Copy failed."); } };
+  $("#burnAdd").onclick = async () => {
+    $("#burnAdd").disabled = true; say($("#burnMsg"), "Checking on chain…", true);
+    try { const r = await api("burns", { method: "POST", body: JSON.stringify({ tx: $("#burnTx").value }) }); $("#burnTx").value = ""; fill(r); say($("#burnMsg"), "Burn verified and published.", true); }
+    catch (err) { if (err.status === 401) showLogin(); say($("#burnMsg"), err.message); }
+    $("#burnAdd").disabled = false;
   };
   $("#out").onclick = async () => { await api("logout", { method: "POST" }).catch(() => {}); showLogin(); };
   api("site").then(showPanel, showLogin);

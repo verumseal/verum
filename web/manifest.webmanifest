@@ -1,0 +1,21 @@
+{
+  "name": "Verum",
+  "short_name": "Verum",
+  "description": "The flight recorder for AI agents.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#070504",
+  "theme_color": "#070504",
+  "icons": [
+    {
+      "src": "/img/app-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/img/app-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

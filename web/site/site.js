@@ -54,8 +54,30 @@
   });
   fetch("/api/public/site").then((r) => (r.ok ? r.json() : null)).then((s) => {
     if (!s) return;
-    if (s.ticker) $("ca-ticker").textContent = "$" + String(s.ticker).replace(/^\$/, "");
-    if (!/^0x[0-9a-fA-F]{40}$/.test(s.ca || "")) return;
+    const tick = "$" + String(s.ticker || "VSEAL").replace(/^\$/, "");
+    $("ca-ticker").textContent = tick;
+    // dev burns, each one checked on chain in the admin panel before it shows here
+    if (Array.isArray(s.burns) && s.burns.length && /^https:\/\//.test(s.explorer || "")) {
+      const el = $("ca-burn"), last = s.burns[s.burns.length - 1];
+      el.textContent = `Dev burn: ${Number(s.burned_total).toLocaleString("en-US", { maximumFractionDigits: 2 })} ${tick} sent to the dead address · `;
+      const a = document.createElement("a"); a.href = `${s.explorer}/tx/${last.tx}`; a.target = "_blank"; a.rel = "noopener"; a.textContent = "see tx";
+      el.appendChild(a); el.hidden = false;
+    }
+    if (!/^0x[0-9a-fA-F]{40}$/.test(s.ca || "")) {
+      // countdown until launch, set in the admin panel
+      if (s.launch_at > Date.now()) {
+        const el = $("ca-count"); el.hidden = false;
+        const pad = (n) => String(n).padStart(2, "0");
+        const draw = () => {
+          const ms = s.launch_at - Date.now();
+          if (ms <= 0) { el.textContent = "Launching now"; return clearInterval(t); }
+          const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, sec = Math.floor(ms / 1e3) % 60;
+          el.textContent = `Launch in ${d ? d + "d " : ""}${pad(h)}:${pad(m)}:${pad(sec)}`;
+        };
+        const t = setInterval(draw, 1000); draw();
+      }
+      return;
+    }
     CA = s.ca; caV.textContent = CA; caBtn.disabled = false;
     const box = caBtn.parentElement;
     for (const [href, label] of [[s.launch_url, "Buy"], [s.chart_url, "Chart"]]) {

@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /app/
+Disallow: /api/
+
+Sitemap: https://verumseal.xyz/sitemap.xml

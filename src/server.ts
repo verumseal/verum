@@ -17,7 +17,8 @@ import { sealDue, retryAnchors, listSeals, sealerPubHex, PERIOD_SEC, anchorConfi
 import { verifyReceipt, proofFor } from "./verifier.ts";
 import { handleMessages, mockRespond, mockSSE, replay, PORT } from "./proxy.ts";
 import { PKG_ROOT } from "./paths.ts";
-import { adminEnabled, adminPasswordOk, createAdminSession, adminFrom, endAdminSession, adminCookie, clearAdminCookie, getSite, saveSite } from "./admin.ts";
+import { adminEnabled, adminPasswordOk, createAdminSession, adminFrom, endAdminSession, adminCookie, clearAdminCookie, getSite, saveSite, addBurn, removeBurn, burnedTotal } from "./admin.ts";
+import { EXPLORER as BURN_EXPLORER } from "./burns.ts";
 import { parseMemories } from "./memory.ts";
 
 const WEB = resolve(process.env.VERUM_WEB || join(PKG_ROOT, "web"));
@@ -26,7 +27,7 @@ const ORIGIN = process.env.ORIGIN || `http://localhost:${PORT}`;
 const SECURE = ORIGIN.startsWith("https://");
 const REQUIRE_TOKEN = process.env.VERUM_REQUIRE_TOKEN === "1";
 const EXPLORER = process.env.VERUM_EXPLORER || "https://robinhoodchain.blockscout.com";
-const TYPES: Record<string, string> = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".json": "application/json", ".md": "text/markdown; charset=utf-8", ".mp4": "video/mp4" };
+const TYPES: Record<string, string> = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".json": "application/json", ".md": "text/markdown; charset=utf-8", ".mp4": "video/mp4", ".txt": "text/plain; charset=utf-8", ".xml": "application/xml", ".webmanifest": "application/manifest+json" };
 
 // Shared secret between the MCP server and this gateway (both read data/gateway.token).
 const TOKEN_FILE = join(DATA, "gateway.token");
@@ -101,7 +102,11 @@ async function api(req: any, res: any, url: URL) {
   if (p.startsWith("/api/public/")) {
     if (m !== "GET") return json(res, 405, { error: "read only" });
     if (rateLimited("pub:" + clientIp(req), 60)) return json(res, 429, { error: "too many requests, wait a minute" });
-    if (p === "/api/public/site") { const s = getSite(); return json(res, 200, { ca: s.ca, ticker: s.ticker, launch_url: s.launch_url, chart_url: s.chart_url }); }
+    if (p === "/api/public/site") {
+      const s = getSite();
+      return json(res, 200, { ca: s.ca, ticker: s.ticker, launch_url: s.launch_url, chart_url: s.chart_url, launch_at: s.launch_at || 0,
+        burns: s.burns.map((b) => ({ tx: b.tx, amount: b.amount, at: b.at })), burned_total: burnedTotal(s), explorer: BURN_EXPLORER });
+    }
     if (p === "/api/public/seals") {
       const a = anchorConfig(), chain = verifyChain();
       return json(res, 200, { pubkey: sealerPubHex(), period_sec: PERIOD_SEC, workspace_id: workspaceId, receipts: chain.count, chain_ok: chain.ok,
@@ -161,6 +166,8 @@ async function api(req: any, res: any, url: URL) {
     if (!adminFrom(req)) return json(res, 401, { error: "Sign in to the admin panel." });
     if (p === "/api/admin/site" && m === "GET") return json(res, 200, getSite());
     if (p === "/api/admin/site" && m === "PUT") return json(res, 200, saveSite(await readBody(req)));
+    if (p === "/api/admin/burns" && m === "POST") return json(res, 200, await addBurn((await readBody(req)).tx));
+    if (p === "/api/admin/burns" && m === "DELETE") return json(res, 200, removeBurn((await readBody(req)).tx));
     return json(res, 404, { error: "not found" });
   }
 
@@ -255,7 +262,10 @@ async function serveStatic(res: any, path: string) {
     const data = await readFile(f);
     res.writeHead(200, { "content-type": TYPES[extname(f)] || "application/octet-stream" });
     res.end(data);
-  } catch { res.writeHead(404, { "content-type": "text/plain" }); res.end("not found"); }
+  } catch {
+    const page = await readFile(join(WEB, "404.html")).catch(() => null);
+    res.writeHead(404, { "content-type": page ? TYPES[".html"] : "text/plain" }); res.end(page || "not found");
+  }
 }
 
 createServer(async (req, res) => {

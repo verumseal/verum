@@ -6,6 +6,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { isAddress, getAddress } from "viem";
 import { DATA } from "./store.ts";
+import { readBurn, type Burn } from "./burns.ts";
 
 const PASS_FILE = join(DATA, "admin.json"), SITE_FILE = join(DATA, "site.json");
 const COOKIE = "verum_admin", TTL_MS = 8 * 3600_000;
@@ -40,8 +41,8 @@ export const adminCookie = (t: string, secure: boolean) => `${COOKIE}=${t}; Path
 export const clearAdminCookie = (secure: boolean) => `${COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0${secure ? "; Secure" : ""}`;
 
 // ---- what the landing page shows ----
-export type Site = { ca: string; ticker: string; launch_url: string; chart_url: string; updated: number | null };
-const EMPTY: Site = { ca: "", ticker: "$VSEAL", launch_url: "", chart_url: "", updated: null };
+export type Site = { ca: string; ticker: string; launch_url: string; chart_url: string; launch_at: number; burns: Burn[]; updated: number | null };
+const EMPTY: Site = { ca: "", ticker: "$VSEAL", launch_url: "", chart_url: "", launch_at: 0, burns: [], updated: null };
 export const getSite = (): Site => (existsSync(SITE_FILE) ? { ...EMPTY, ...JSON.parse(readFileSync(SITE_FILE, "utf8")) } : { ...EMPTY });
 
 const httpsUrl = (v: unknown, name: string) => {
@@ -54,8 +55,37 @@ export function saveSite(b: any): Site {
   if (ca && !isAddress(ca)) throw new Error("the CA must be a 0x contract address (42 characters)");
   const ticker = String(b?.ticker ?? "").trim();
   if (ticker && !/^\$?[A-Za-z0-9]{1,12}$/.test(ticker)) throw new Error("the ticker is 1-12 letters or digits, e.g. $VSEAL");
-  const site: Site = { ca: ca ? getAddress(ca) : "", ticker: ticker ? (ticker.startsWith("$") ? ticker : "$" + ticker).toUpperCase() : EMPTY.ticker,
-    launch_url: httpsUrl(b?.launch_url, "the launch link"), chart_url: httpsUrl(b?.chart_url, "the chart link"), updated: Date.now() };
+  let launch_at = 0;
+  if (b?.launch_at) {
+    launch_at = typeof b.launch_at === "number" ? b.launch_at : Date.parse(String(b.launch_at));
+    if (!(launch_at > 0)) throw new Error("the launch time is not a date and time");
+  }
+  const prev = getSite();
+  const newCa = ca ? getAddress(ca) : "";
+  const site: Site = { ca: newCa, ticker: ticker ? (ticker.startsWith("$") ? ticker : "$" + ticker).toUpperCase() : EMPTY.ticker,
+    launch_url: httpsUrl(b?.launch_url, "the launch link"), chart_url: httpsUrl(b?.chart_url, "the chart link"), launch_at,
+    // burns belong to one token: a new CA starts a clean list
+    burns: newCa && newCa === prev.ca ? prev.burns : [], updated: Date.now() };
   writeFileSync(SITE_FILE, JSON.stringify(site, null, 2));
   return site;
 }
+
+/** Log a dev burn after checking it on chain. */
+export async function addBurn(tx: unknown): Promise<Site> {
+  const site = getSite();
+  const t = String(tx || "").trim().toLowerCase();
+  if (site.burns.some((x) => x.tx === t)) throw new Error("This burn is already logged.");
+  const burn = await readBurn(site.ca, t);
+  const next: Site = { ...getSite(), updated: Date.now() };
+  next.burns = [...next.burns.filter((x) => x.tx !== burn.tx), burn].sort((a, b) => a.at - b.at);
+  writeFileSync(SITE_FILE, JSON.stringify(next, null, 2));
+  return next;
+}
+export function removeBurn(tx: unknown): Site {
+  const t = String(tx || "").trim().toLowerCase();
+  const next: Site = { ...getSite(), updated: Date.now() };
+  next.burns = next.burns.filter((x) => x.tx !== t);
+  writeFileSync(SITE_FILE, JSON.stringify(next, null, 2));
+  return next;
+}
+export const burnedTotal = (s: Site) => s.burns.reduce((a, b) => a + Number(b.amount), 0);
