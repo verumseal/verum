@@ -8,14 +8,14 @@ import { append, getEntry } from "./recorder.ts";
 import { hashJson } from "./canon.ts";
 
 export const PAY_CHAIN = {
-  id: Number(process.env.MNEMOS_PAY_CHAIN_ID || 4663),
-  rpc: process.env.MNEMOS_PAY_RPC || "https://rpc.mainnet.chain.robinhood.com",
-  name: process.env.MNEMOS_PAY_CHAIN_NAME || "Robinhood Chain",
-  explorer: (process.env.MNEMOS_PAY_EXPLORER ?? "https://robinhoodchain.blockscout.com").replace(/\/$/, ""),
+  id: Number(process.env.VERUM_PAY_CHAIN_ID || 4663),
+  rpc: process.env.VERUM_PAY_RPC || "https://rpc.mainnet.chain.robinhood.com",
+  name: process.env.VERUM_PAY_CHAIN_NAME || "Robinhood Chain",
+  explorer: (process.env.VERUM_PAY_EXPLORER ?? "https://robinhoodchain.blockscout.com").replace(/\/$/, ""),
 };
 // Amounts at or above these are flagged LARGE (critical). Everything else is high: every payment still needs a passkey.
-const LARGE_ETH = Number(process.env.MNEMOS_PAY_LARGE_ETH || 0.05);
-const LARGE_TOKEN = Number(process.env.MNEMOS_PAY_LARGE_TOKEN || 500);
+const LARGE_ETH = Number(process.env.VERUM_PAY_LARGE_ETH || 0.05);
+const LARGE_TOKEN = Number(process.env.VERUM_PAY_LARGE_TOKEN || 500);
 
 const chain = defineChain({ id: PAY_CHAIN.id, name: PAY_CHAIN.name, nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 }, rpcUrls: { default: { http: [PAY_CHAIN.rpc] } } });
 const client = () => createPublicClient({ chain, transport: http(PAY_CHAIN.rpc) });
@@ -47,7 +47,7 @@ const paidBefore = (to: string) => !!kvGet("payee:" + to.toLowerCase());
 
 export function evaluateOnchain(a: OnchainArgs, linked: boolean): { tier: "high" | "critical"; reasons: string[]; flags: string[] } {
   const flags: string[] = [], reasons: string[] = [];
-  if (!paidBefore(a.to)) { flags.push("NEW_PAYEE"); reasons.push(`${a.to} has never been paid from this Mnemos.`); }
+  if (!paidBefore(a.to)) { flags.push("NEW_PAYEE"); reasons.push(`${a.to} has never been paid from this Verum.`); }
   const large = Number(a.amount) >= (a.token === "ETH" ? LARGE_ETH : LARGE_TOKEN);
   if (large) { flags.push("HIGH_AMOUNT"); reasons.push(`${a.amount} ${a.token === "ETH" ? "ETH" : "tokens"} is at or above the large-payment line.`); }
   if (!linked) { flags.push("UNLINKED"); reasons.push("No recorded model call proposed this payment."); }

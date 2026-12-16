@@ -6,10 +6,10 @@ import { mkdtempSync, copyFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const dir = mkdtempSync(join(tmpdir(), "mnemos-test-"));
-process.env.MNEMOS_DATA = dir;
+const dir = mkdtempSync(join(tmpdir(), "verum-test-"));
+process.env.VERUM_DATA = dir;
 copyFileSync("policy.yaml", join(dir, "policy.yaml"));
-process.env.MNEMOS_POLICY = join(dir, "policy.yaml");
+process.env.VERUM_POLICY = join(dir, "policy.yaml");
 
 const { canon, hashJson, commit } = await import("../src/canon.ts");
 const { merkleRoot, merkleProof, verifyProof } = await import("../src/merkle.ts");
@@ -160,7 +160,7 @@ test("mock model follows the injected memory, and dropping it changes the decisi
 const { writeFileSync, readFileSync } = await import("node:fs");
 const { createServer } = await import("node:http");
 const { createHmac } = await import("node:crypto");
-const withTools = (yaml: string) => writeFileSync(process.env.MNEMOS_POLICY!, readFileSync("policy.yaml", "utf8") + "\n" + yaml);
+const withTools = (yaml: string) => writeFileSync(process.env.VERUM_POLICY!, readFileSync("policy.yaml", "utf8") + "\n" + yaml);
 
 test("tool declarations are validated with plain errors", () => {
   const base = readFileSync("policy.yaml", "utf8");
@@ -201,7 +201,7 @@ test("a declared routine tool is recorded and executed; a rule holds a risky cal
 
 test("approving a declared tool calls its webhook once, signed with the webhook secret", async () => {
   const got: any[] = [];
-  const srv = createServer((req, res) => { let b = ""; req.on("data", (c) => (b += c)); req.on("end", () => { got.push({ sig: req.headers["x-mnemos-signature"], body: b }); res.end(JSON.stringify({ sent: true })); }); });
+  const srv = createServer((req, res) => { let b = ""; req.on("data", (c) => (b += c)); req.on("end", () => { got.push({ sig: req.headers["x-verum-signature"], body: b }); res.end(JSON.stringify({ sent: true })); }); });
   await new Promise<void>((ok) => srv.listen(0, "127.0.0.1", () => ok()));
   const port = (srv.address() as any).port;
   withTools(`tools:
@@ -222,7 +222,7 @@ test("approving a declared tool calls its webhook once, signed with the webhook 
   assert.equal(got[0].sig, createHmac("sha256", secret).update(got[0].body).digest("hex"));
   await assert.rejects(gw.executeGeneric(h.action_id, h.approval_id), /already executed/);
   srv.close();
-  writeFileSync(process.env.MNEMOS_POLICY!, readFileSync("policy.yaml", "utf8"));
+  writeFileSync(process.env.VERUM_POLICY!, readFileSync("policy.yaml", "utf8"));
 });
 
 test("pay_onchain: args are checked, every payment is held, a new payee is critical", async () => {
@@ -257,9 +257,9 @@ test("site admin: only a hash of the password is kept, and the CA is validated",
   assert.ok(!rf(join(dir, "admin.json"), "utf8").includes("correct-horse"));
   assert.throws(() => ad.saveSite({ ca: "0x12" }), /0x contract address/);
   assert.throws(() => ad.saveSite({ ca: "", launch_url: "javascript:alert(1)" }), /https/);
-  const s = ad.saveSite({ ca: "0x7a4c1df9731bd9cae5f937e58e80928be2ecb4c0", ticker: "mnemos", launch_url: "https://pons.example/token" });
+  const s = ad.saveSite({ ca: "0x7a4c1df9731bd9cae5f937e58e80928be2ecb4c0", ticker: "verum", launch_url: "https://pons.example/token" });
   assert.match(s.ca, /^0x[0-9a-fA-F]{40}$/);
   assert.equal(s.ca.toLowerCase(), "0x7a4c1df9731bd9cae5f937e58e80928be2ecb4c0");
-  assert.equal(s.ticker, "$MNEMOS");
+  assert.equal(s.ticker, "$VERUM");
   assert.deepEqual(ad.getSite().ca, s.ca);
 });

@@ -1,6 +1,6 @@
-// Mnemos server: landing + dashboard, LLM proxy, tool gateway, approvals with passkeys, seals, verify, replay.
+// Verum server: landing + dashboard, LLM proxy, tool gateway, approvals with passkeys, seals, verify, replay.
 // Listens on 127.0.0.1. The dashboard and its API need a passkey sign-in; /api/public/* is open and read-only.
-// Behind a public reverse proxy set MNEMOS_REQUIRE_TOKEN=1 so the model proxy also needs the gateway token.
+// Behind a public reverse proxy set VERUM_REQUIRE_TOKEN=1 so the model proxy also needs the gateway token.
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -20,13 +20,13 @@ import { PKG_ROOT } from "./paths.ts";
 import { adminEnabled, adminPasswordOk, createAdminSession, adminFrom, endAdminSession, adminCookie, clearAdminCookie, getSite, saveSite } from "./admin.ts";
 import { parseMemories } from "./memory.ts";
 
-const WEB = resolve(process.env.MNEMOS_WEB || join(PKG_ROOT, "web"));
+const WEB = resolve(process.env.VERUM_WEB || join(PKG_ROOT, "web"));
 const RP_ID = process.env.RP_ID || "localhost";
 const ORIGIN = process.env.ORIGIN || `http://localhost:${PORT}`;
 const SECURE = ORIGIN.startsWith("https://");
-const REQUIRE_TOKEN = process.env.MNEMOS_REQUIRE_TOKEN === "1";
-const EXPLORER = process.env.MNEMOS_EXPLORER || "https://robinhoodchain.blockscout.com";
-const TYPES: Record<string, string> = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".json": "application/json", ".md": "text/markdown; charset=utf-8", ".mp4": "video/mp4" };
+const REQUIRE_TOKEN = process.env.VERUM_REQUIRE_TOKEN === "1";
+const EXPLORER = process.env.VERUM_EXPLORER || "https://robinhoodchain.blockscout.com";
+const TYPES: Record<string, string> = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".json": "application/json", ".md": "text/markdown; charset=utf-8", ".mp4": "video/mp4" };
 
 // Shared secret between the MCP server and this gateway (both read data/gateway.token).
 const TOKEN_FILE = join(DATA, "gateway.token");
@@ -81,7 +81,7 @@ async function api(req: any, res: any, url: URL) {
   let mm: RegExpMatchArray | null;
 
   // ---- proxy + mock model ----
-  if ((p === "/v1/messages" || p === "/mock/v1/messages") && REQUIRE_TOKEN && !tokenOk(req.headers["x-mnemos-token"])) return json(res, 401, { error: "missing or wrong x-mnemos-token" });
+  if ((p === "/v1/messages" || p === "/mock/v1/messages") && REQUIRE_TOKEN && !tokenOk(req.headers["x-verum-token"])) return json(res, 401, { error: "missing or wrong x-verum-token" });
   if (p === "/v1/messages" && m === "POST") return handleMessages(req, res, await readBody(req));
   if (p === "/mock/v1/messages" && m === "POST") {
     const body = await readBody(req), msg = mockRespond(body);
@@ -91,11 +91,11 @@ async function api(req: any, res: any, url: URL) {
 
   // ---- gateway (called by the MCP server) ----
   if ((mm = p.match(/^\/api\/tools\/(\w+)$/)) && m === "POST") {
-    if (!tokenOk(req.headers["x-mnemos-token"])) return json(res, 401, { error: "missing or wrong gateway token" });
+    if (!tokenOk(req.headers["x-verum-token"])) return json(res, 401, { error: "missing or wrong gateway token" });
     const b = await readBody(req);
     return json(res, 200, await runTool(String(b.session || "default"), mm[1], b.args));
   }
-  if (p === "/api/tools" && m === "GET" && (tokenOk(req.headers["x-mnemos-token"]) || sessionFrom(req))) return json(res, 200, toolList());
+  if (p === "/api/tools" && m === "GET" && (tokenOk(req.headers["x-verum-token"]) || sessionFrom(req))) return json(res, 200, toolList());
 
   // ---- public, read-only: anyone can check the seals and verify a receipt id ----
   if (p.startsWith("/api/public/")) {
@@ -215,7 +215,7 @@ async function api(req: any, res: any, url: URL) {
     if (rateLimited("reg:" + clientIp(req), 10)) return json(res, 429, { error: "too many attempts, wait a minute" });
     if (!authed && !setupCodeOk((await readBody(req)).setup_code)) return json(res, 401, { error: passkeyCount() ? "Sign in to add another passkey." : "Wrong setup code. It is printed in the server log and kept in data/setup.code.", auth: true });
     const existing = db.prepare("SELECT id FROM credentials").all() as any[];
-    const o = await generateRegistrationOptions({ rpName: "Mnemos", rpID: RP_ID, userName: "owner", userDisplayName: "Workspace owner", attestationType: "none", excludeCredentials: existing.map((c) => ({ id: c.id })), authenticatorSelection: { residentKey: "preferred", userVerification: "required" } });
+    const o = await generateRegistrationOptions({ rpName: "Verum", rpID: RP_ID, userName: "owner", userDisplayName: "Workspace owner", attestationType: "none", excludeCredentials: existing.map((c) => ({ id: c.id })), authenticatorSelection: { residentKey: "preferred", userVerification: "required" } });
     kvSet("reg_challenge", JSON.stringify({ c: o.challenge, exp: Date.now() + 5 * 60_000 }));
     return json(res, 200, o);
   }
@@ -269,7 +269,7 @@ createServer(async (req, res) => {
     else res.end();
   }
 }).listen(PORT, process.env.HOST || "127.0.0.1", () => {
-  console.log(`Mnemos on ${ORIGIN}  (dashboard ${ORIGIN}/app/, proxy ${ORIGIN}/v1/messages)`);
+  console.log(`Verum on ${ORIGIN}  (dashboard ${ORIGIN}/app/, proxy ${ORIGIN}/v1/messages)`);
   const code = setupCode();
   if (code) console.log(`No passkey yet. Open ${ORIGIN}/app/ and create one with setup code ${code}`);
   console.log(`seal period ${PERIOD_SEC}s, anchor ${anchorConfig() ? "on" : "off"}`);

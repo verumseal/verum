@@ -1,8 +1,8 @@
-# Mnemos engine
+# Verum engine
 
 A briefing for whoever (person or AI) continues this project. Read it fully before changing code.
 
-Mnemos is a black box recorder for AI agents that are allowed to act (pay invoices, send email, move funds). Every model call and every tool call becomes a receipt in a hash chain. Receipts are bound to the exact prompt and memory the model saw. Risky actions wait for the owner's passkey. Every period, receipts are rolled into a Merkle root, signed, and anchored on-chain. Any receipt can be verified and its decision replayed, with or without a suspect memory item.
+Verum is a black box recorder for AI agents that are allowed to act (pay invoices, send email, move funds). Every model call and every tool call becomes a receipt in a hash chain. Receipts are bound to the exact prompt and memory the model saw. Risky actions wait for the owner's passkey. Every period, receipts are rolled into a Merkle root, signed, and anchored on-chain. Any receipt can be verified and its decision replayed, with or without a suspect memory item.
 
 The product claim is narrow on purpose: **a receipt proves what the agent saw and did, and who approved it. It does not prove the decision was right.** Keep marketing and UI copy inside that claim.
 
@@ -32,7 +32,7 @@ owner ──(WebAuthn passkey)──> /api/approvals/<id>/approve|reject
 sealer (every SEAL_PERIOD_SEC) → Merkle root of the closed period → ed25519 signature → SealAnchor.anchorRoot
 ```
 
-Linking model call to tool call: MCP does not carry the model's `tool_use.id`, so the proxy indexes every proposed tool_use by `(session, bare tool name, sha256(canon(input)))`. The gateway looks the same key up. Claude Code names MCP tools `mcp__<server>__<tool>`; the index strips the prefix. The session comes from the `x-mnemos-session` header on model calls and `MNEMOS_SESSION` in the MCP server env. They must match.
+Linking model call to tool call: MCP does not carry the model's `tool_use.id`, so the proxy indexes every proposed tool_use by `(session, bare tool name, sha256(canon(input)))`. The gateway looks the same key up. Claude Code names MCP tools `mcp__<server>__<tool>`; the index strips the prefix. The session comes from the `x-verum-session` header on model calls and `VERUM_SESSION` in the MCP server env. They must match.
 
 Memory convention: agents give memory to the model as tagged blocks inside the prompt:
 `<memory id="m3" source="email:finance@vendor.co.id" date="2026-12-11">…</memory>`. Tags make memory citable on the approval page and removable in a replay. Untagged context is still recorded and hashed, but cannot be ablated item by item.
@@ -98,8 +98,8 @@ The policy is re-read on every tool call. Editing it in the dashboard validates 
 
 | method + path | what |
 |---|---|
-| `POST /v1/messages` | proxy to Anthropic (`MNEMOS_UPSTREAM`), or to the mock for `model: mnemos-mock-*` |
-| `POST /api/tools/:name` | gateway; header `x-mnemos-token` from `data/gateway.token` |
+| `POST /v1/messages` | proxy to Anthropic (`VERUM_UPSTREAM`), or to the mock for `model: verum-mock-*` |
+| `POST /api/tools/:name` | gateway; header `x-verum-token` from `data/gateway.token` |
 | `GET /api/entries`, `/api/entries/:id`, `/api/entries/:id/proof` | receipts, decrypted detail, proof bundle |
 | `GET /api/verify/:id`, `GET /api/chain/verify` | checks |
 | `POST /api/replay/:id` `{drop: ["m3"]}` | replay |
@@ -119,7 +119,7 @@ cd contracts && npm install && npx hardhat test   # 5 contract tests
 
 Local anchoring: `cd contracts && npx hardhat node`, then `npm run cli -- deploy-local`. `SEAL_PERIOD_SEC=60 npm start` makes seals show up within a minute.
 
-With Claude instead of the mock: start the server with `ANTHROPIC_API_KEY` set, then `DEMO_MODEL=claude-opus-5-5 npm run demo`. To record Claude Code itself: `ANTHROPIC_BASE_URL=http://localhost:5940` and `claude mcp add mnemos -- node <repo>/src/mcp-server.ts`.
+With Claude instead of the mock: start the server with `ANTHROPIC_API_KEY` set, then `DEMO_MODEL=claude-opus-5-5 npm run demo`. To record Claude Code itself: `ANTHROPIC_BASE_URL=http://localhost:5940` and `claude mcp add verum -- node <repo>/src/mcp-server.ts`.
 
 ## Verified so far
 

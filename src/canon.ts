@@ -1,5 +1,5 @@
 // Canonical JSON (RFC 8785 / JCS) and hashing helpers.
-// Every hash in Mnemos is sha256 over the canonical form, so key order never changes a hash.
+// Every hash in Verum is sha256 over the canonical form, so key order never changes a hash.
 import { createHash, randomBytes } from "node:crypto";
 
 export function canon(v: unknown): string {

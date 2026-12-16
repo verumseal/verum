@@ -1,13 +1,13 @@
-// Local storage: one SQLite file plus two key files, all under MNEMOS_DATA (default ./data, git-ignored).
+// Local storage: one SQLite file plus two key files, all under VERUM_DATA (default ./data, git-ignored).
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync, existsSync, readFileSync, writeFileSync, chmodSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { randomBytes, generateKeyPairSync, createPrivateKey, createPublicKey, createCipheriv, createDecipheriv } from "node:crypto";
 
-export const DATA = resolve(process.env.MNEMOS_DATA || "data");
+export const DATA = resolve(process.env.VERUM_DATA || "data");
 mkdirSync(DATA, { recursive: true });
 
-export const db = new DatabaseSync(join(DATA, "mnemos.db"));
+export const db = new DatabaseSync(join(DATA, "verum.db"));
 db.exec(`
 PRAGMA journal_mode=WAL;
 PRAGMA busy_timeout=5000;

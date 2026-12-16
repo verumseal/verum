@@ -8,9 +8,9 @@ import { db } from "./store.ts";
 import { domainOf, type Memory } from "./memory.ts";
 import type { Tier } from "./recorder.ts";
 
-export const POLICY_FILE = resolve(process.env.MNEMOS_POLICY || "policy.yaml");
+export const POLICY_FILE = resolve(process.env.VERUM_POLICY || "policy.yaml");
 // a new working folder starts from the default policy shipped with the package
-if (!process.env.MNEMOS_POLICY && !existsSync(POLICY_FILE)) copyFileSync(joinPath(PKG_ROOT, "policy.yaml"), POLICY_FILE);
+if (!process.env.VERUM_POLICY && !existsSync(POLICY_FILE)) copyFileSync(joinPath(PKG_ROOT, "policy.yaml"), POLICY_FILE);
 
 export type Policy = {
   high_amount: number;

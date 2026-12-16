@@ -167,8 +167,8 @@ export function onchainState(actionId: string) {
   return { paid: true, ...(getBlob("result_" + actionId) || {}) };
 }
 
-// Webhooks are signed so the receiver can check the call came from this Mnemos:
-// x-mnemos-signature = hex(hmac_sha256(webhook.secret, body)).
+// Webhooks are signed so the receiver can check the call came from this Verum:
+// x-verum-signature = hex(hmac_sha256(webhook.secret, body)).
 const HOOK_SECRET = (() => {
   const f = join(DATA, "webhook.secret");
   if (!existsSync(f)) writeFileSync(f, randomBytes(32).toString("hex"), { mode: 0o600 });
@@ -193,7 +193,7 @@ export async function executeGeneric(actionId: string, approvalId: string | null
   if (def.execute !== "none") {
     const body = JSON.stringify({ action_id: actionId, tool: st.entry.tool_name, args, approval_id: approvalId });
     const r = await fetch(def.execute.webhook, { method: "POST", signal: AbortSignal.timeout(15_000),
-      headers: { "content-type": "application/json", "x-mnemos-signature": createHmac("sha256", HOOK_SECRET).update(body).digest("hex"), "x-mnemos-action": actionId }, body });
+      headers: { "content-type": "application/json", "x-verum-signature": createHmac("sha256", HOOK_SECRET).update(body).digest("hex"), "x-verum-action": actionId }, body });
     const text = await r.text();
     if (!r.ok) throw new Error(`the ${st.entry.tool_name} webhook answered ${r.status}: ${text.slice(0, 200)}`);
     try { result = JSON.parse(text); } catch { result = { text: text.slice(0, 4000) }; }

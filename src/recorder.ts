@@ -4,7 +4,7 @@ import { db } from "./store.ts";
 import { hashJson } from "./canon.ts";
 
 export const GENESIS = "0".repeat(64);
-export const WORKSPACE = process.env.MNEMOS_WORKSPACE || "default";
+export const WORKSPACE = process.env.VERUM_WORKSPACE || "default";
 
 export type Kind = "llm_call" | "tool_call" | "approval" | "execution" | "replay";
 export type Tier = "routine" | "high" | "critical";

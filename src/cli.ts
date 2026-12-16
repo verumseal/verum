@@ -1,4 +1,4 @@
-// mnemos CLI
+// verum CLI
 //   npm run cli -- verify <action_id>          check one receipt end to end
 //   npm run cli -- replay <action_id> [--drop m3,m4]
 //   npm run cli -- chain                       verify the whole hash chain
@@ -20,7 +20,7 @@ import { argsRef } from "./gateway.ts";
 import { PKG_ROOT } from "./paths.ts";
 
 const [cmd, arg, ...rest] = process.argv.slice(2);
-const URL_ = process.env.MNEMOS_URL || "http://localhost:5940";
+const URL_ = process.env.VERUM_URL || "http://localhost:5940";
 const mark = { ok: "✓", fail: "✗", pending: "…", skipped: "-" } as const;
 
 switch (cmd) {
@@ -117,7 +117,7 @@ switch (cmd) {
     break;
   }
   case "deploy-token": {
-    // MnemosToken (Mnemos Protocol, MNEMOS): fixed 1e9 supply minted once to the recipient, burnable, no owner.
+    // VerumToken (Verum Protocol, VERUM): fixed 1e9 supply minted once to the recipient, burnable, no owner.
     // Same chain and key as `deploy`. Recipient: TOKEN_RECIPIENT, else the deployer wallet.
     const rpc = process.env.ANCHOR_RPC_URL || "https://rpc.mainnet.chain.robinhood.com";
     const chainId = Number(process.env.ANCHOR_CHAIN_ID || 4663);
@@ -131,11 +131,11 @@ switch (cmd) {
     const account = privateKeyToAccount(key as Hex);
     const recipient = (process.env.TOKEN_RECIPIENT || account.address) as Hex;
     if (!/^0x[0-9a-fA-F]{40}$/.test(recipient)) throw new Error("TOKEN_RECIPIENT is not an address");
-    const art = JSON.parse(readFileSync(join(PKG_ROOT, "contracts/artifacts/contracts/MnemosToken.sol/MnemosToken.json"), "utf8"));
+    const art = JSON.parse(readFileSync(join(PKG_ROOT, "contracts/artifacts/contracts/VerumToken.sol/VerumToken.json"), "utf8"));
     const [bal, gasPrice] = await Promise.all([pc.getBalance({ address: account.address }), pc.getGasPrice()]);
     const gas = await pc.estimateGas({ account: account.address, data: encodeDeployData({ abi: art.abi, bytecode: art.bytecode, args: [recipient] }) });
     const cost = (gas * gasPrice * 12n) / 10n;
-    console.log(`token        Mnemos Protocol (MNEMOS), 1,000,000,000 fixed, burnable, no owner`);
+    console.log(`token        Verum Protocol (VERUM), 1,000,000,000 fixed, burnable, no owner`);
     console.log(`chain        ${chainId} via ${rpc}`);
     console.log(`deployer     ${account.address} (${formatEther(bal)} ETH)`);
     console.log(`supply to    ${recipient}`);
@@ -151,7 +151,7 @@ switch (cmd) {
     const read = (functionName: string, args: any[] = []) => pc.readContract({ address, abi: art.abi, functionName, args }) as Promise<any>;
     const [name, symbol, supply, held] = await Promise.all([read("name"), read("symbol"), read("totalSupply"), read("balanceOf", [recipient])]);
     writeFileSync(join(DATA, "token.json"), JSON.stringify({ chainId, address, tx: hash, name, symbol, totalSupply: supply.toString(), recipient }, null, 2));
-    console.log(`MNEMOS at    ${address}\nread back    ${name} / ${symbol}, supply ${formatEther(supply)}, recipient holds ${formatEther(held)}`);
+    console.log(`VERUM at    ${address}\nread back    ${name} / ${symbol}, supply ${formatEther(supply)}, recipient holds ${formatEther(held)}`);
     break;
   }
   case "admin-password": {

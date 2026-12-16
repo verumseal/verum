@@ -1,4 +1,4 @@
-# Mnemos policy. Tiers, lowest to highest: routine, high, critical.
+# Verum policy. Tiers, lowest to highest: routine, high, critical.
 # routine runs on its own. high and critical wait for the owner's passkey.
 
 # An amount of this many rupiah or more is high risk (>=, so exactly 1,000,000 counts).
@@ -29,4 +29,4 @@ unlinked_call: critical
 #       - when: to not_ends_with "@mycompany.com"
 #         tier: high
 #         reason: The email leaves the company.
-#     execute: none            # or { webhook: "https://example.com/mnemos-hook" }, signed with data/webhook.secret
+#     execute: none            # or { webhook: "https://example.com/verum-hook" }, signed with data/webhook.secret

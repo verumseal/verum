@@ -1,10 +1,10 @@
 {
-  "name": "mnemos-protocol",
+  "name": "verum-protocol",
   "version": "0.1.0",
   "private": true,
   "description": "Black box recorder for AI agents: tamper-evident receipts, passkey approvals and hourly Merkle seals anchored on Robinhood Chain.",
   "license": "MIT",
-  "author": "Mnemos <balakunbar1@gmail.com>",
+  "author": "Verum",
   "keywords": [
     "ai-agents",
     "audit",
@@ -15,32 +15,24 @@
     "robinhood-chain",
     "onchain"
   ],
-  "homepage": "https://mnemosprotocol.xyz",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/mnemos-prtcl/mnemos-protocol.git"
-  },
-  "bugs": {
-    "url": "https://github.com/mnemos-prtcl/mnemos-protocol/issues"
-  },
   "type": "module",
   "engines": {
     "node": ">=23.6"
   },
   "bin": {
-    "mnemos": "dist/cli.js",
-    "mnemos-server": "dist/server.js",
-    "mnemos-mcp": "dist/mcp-server.js",
-    "mnemos-demo": "dist/demo-agent.js"
+    "verum": "dist/cli.js",
+    "verum-server": "dist/server.js",
+    "verum-mcp": "dist/mcp-server.js",
+    "verum-demo": "dist/demo-agent.js"
   },
   "files": [
     "dist",
     "policy.yaml",
     "web/app",
-    "web/favicon.png",
-    "web/img/logo-96.png",
+    "web/favicon.svg",
+    "web/img/mark.svg",
     "contracts/artifacts/contracts/SealAnchor.sol/SealAnchor.json",
-    "contracts/artifacts/contracts/MnemosToken.sol/MnemosToken.json",
+    "contracts/artifacts/contracts/VerumToken.sol/VerumToken.json",
     "contracts/contracts",
     "ENGINE.md",
     "LICENSE"

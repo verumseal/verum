@@ -1,523 +1,226 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mnemos — Every agent action, recorded and sealed</title>
-  <meta name="description" content="A black box recorder for AI agents that are allowed to act. Receipts, passkey approvals and hourly on-chain seals." />
-  <link rel="icon" type="image/png" href="favicon.png" />
-  <link rel="apple-touch-icon" href="img/logo-96.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --hero-blue: #4390e4;
-      --ink: #1f252a;
-      --ink-soft: #4d5359;
-      --brown: #2b211b;
-      --cream: #faf2e0;
-      --gold-line: #cdb07a;
-      --orange: #d9822b;
-      --pad: clamp(16px, 4vw, 56px);
-      --ease: cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body { margin: 0; font-family: "Inter", system-ui, sans-serif; font-size: 15px; line-height: 1.55; color: var(--ink); background: var(--cream); overflow-x: hidden; -webkit-font-smoothing: antialiased; }
-    img { display: block; max-width: 100%; }
-    a { color: inherit; text-decoration: none; }
-    :focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; border-radius: 4px; }
-    .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-    .wrap { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: var(--pad); }
-    .reveal { opacity: 0; transform: translateY(20px); transition: opacity .7s var(--ease), transform .7s var(--ease); transition-delay: var(--d, 0ms); }
-    .reveal.in { opacity: 1; transform: none; }
-
-    /* ================= HERO: full-screen ceiling, scroll dives into the oculus ================= */
-    .dive { position: relative; height: 270svh; background: #86b1e0; }
-    .hero { position: sticky; top: 0; height: 100svh; min-height: 520px; overflow: hidden; background: #6f9fd0; color: #fff;
-      --ch: max(100svh, 100vw * 1994 / 3200); --d: calc(var(--ch) * .662); }
-    .ceil { position: absolute; left: 50%; top: 50%; height: var(--ch); aspect-ratio: 3200 / 1994; translate: -50% -50%; transform-origin: 50% 50%; will-change: transform; }
-    .ceil > img { width: 100%; height: 100%; user-select: none; }
-    .oculus { position: absolute; left: 50%; top: 50%; height: 65.6%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; overflow: hidden; pointer-events: none; }
-    .oc { position: absolute; left: 0; height: auto; opacity: .96; animation: drift var(--t) linear infinite; animation-delay: var(--dl); animation-play-state: paused; }
-    .hero.live .oc { animation-play-state: running; }
-    .oc.c1 { width: 52%; top: 4%;  --t: 64s; --dl: -22s; --x: 2.95; }
-    .oc.c2 { width: 40%; top: 60%; --t: 50s; --dl: -9s;  --x: 3.5; }
-    .oc.c3 { width: 30%; top: 36%; --t: 41s; --dl: -30s; --x: 4.4; opacity: .82; }
-    .oc.c4 { width: 34%; top: 77%; --t: 57s; --dl: -46s; --x: 4; opacity: .88; }
-    @keyframes drift { from { transform: translateX(-100%); } to { transform: translateX(calc(100% * var(--x))); } }
-    .veil { position: absolute; inset: 0; z-index: 4; background: #86b1e0; opacity: 0; pointer-events: none; }
-
-    .site-header { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: clamp(16px, 2.6vh, 28px); padding-bottom: clamp(12px, 1.8vh, 20px);
-      border-bottom: 1px solid rgba(255,255,255,.28); text-shadow: 0 1px 12px rgba(20, 30, 50, .55); }
-    .logo { font-family: "Inter Tight", sans-serif; font-weight: 800; font-size: clamp(21px, 1.9vw, 28px); letter-spacing: -.04em; }
-    .logo b { color: #f3c95f; font-weight: 800; }
-    .logo { display: inline-flex; align-items: center; gap: .42em; }
-    .logo-mark { width: 2.2em; height: 2.2em; flex: none; filter: drop-shadow(0 2px 6px rgba(10, 20, 40, .35)); }
-    .site-nav { display: flex; align-items: center; gap: clamp(10px, 1.4vw, 18px); font-size: clamp(14px, 1.05vw, 16px); font-weight: 500; }
-    .site-nav .dot { opacity: .7; }
-    .site-nav a:not(.pill):hover { opacity: .78; }
-    .pill { padding: 8px 18px; border: 1.5px solid rgba(255,255,255,.9); border-radius: 99px; background: rgba(30, 40, 60, .12); backdrop-filter: blur(4px); transition: background .2s, color .2s; }
-    .pill:hover { background: #fff; color: var(--ink); text-shadow: none; }
-
-    .hero-copy { position: absolute; z-index: 2; left: 50%; top: 50%; width: min(calc(var(--d) * .84), 92vw); translate: -50% -46%; text-align: center; will-change: transform, opacity; }
-    .hero-copy h1 { margin: 0; font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-size: min(calc(var(--ch) * .07), 11vw); line-height: 1.02; letter-spacing: -.012em; text-shadow: 0 2px 20px rgba(16, 48, 96, .35); }
-    .hero-copy h1 span { display: block; white-space: nowrap; opacity: 0; transform: translateY(14px); animation: rise .9s var(--ease) forwards; }
-    .hero-copy h1 span + span { animation-delay: .14s; }
-    @keyframes rise { to { opacity: 1; transform: none; } }
-    .hero-copy p { margin: calc(var(--ch) * .022) auto calc(var(--ch) * .03); font-size: max(13px, calc(var(--ch) * .0175)); line-height: 1.45; text-shadow: 0 1px 12px rgba(16, 48, 96, .45); }
-    .btn-white { display: inline-block; padding: .78em 1.7em; border-radius: 99px; background: #fff; color: #17191c; font-weight: 600; font-size: max(14px, calc(var(--ch) * .0175)); box-shadow: 0 10px 26px rgba(14, 44, 86, .25); transition: transform .2s, box-shadow .2s; }
-    .hero-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
-    .btn-ghost { display: inline-flex; align-items: center; gap: .55em; padding: .78em 1.5em; border-radius: 99px; border: 1.5px solid rgba(255,255,255,.85); background: rgba(18, 52, 98, .28);
-      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: #fff; font-weight: 600; font-size: max(14px, calc(var(--ch) * .0175)); transition: background .2s, transform .2s; }
-    .btn-ghost:hover { background: rgba(18, 52, 98, .45); transform: translateY(-2px); }
-    .btn-ghost svg { width: 1.15em; height: 1.15em; }
-    .btn-white:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(14, 44, 86, .32); }
-    .rec { display: flex; align-items: center; justify-content: center; gap: .7em; margin-top: calc(var(--ch) * .022); font-family: "JetBrains Mono", monospace; font-size: max(11px, calc(var(--ch) * .0135)); }
-    .ca { display: inline-flex; align-items: center; gap: .65em; max-width: 100%; margin-top: calc(var(--ch) * .022); padding: .42em .45em .42em .9em; border-radius: 99px;
-      background: rgba(18, 52, 98, .42); border: 1px solid rgba(255, 255, 255, .45); backdrop-filter: blur(12px) saturate(1.2); -webkit-backdrop-filter: blur(10px);
-      box-shadow: 0 8px 24px rgba(16, 48, 96, .22); font-family: "JetBrains Mono", monospace; font-size: max(12px, calc(var(--ch) * .015)); color: #fff;
-      opacity: 0; animation: rise .9s var(--ease) .5s forwards; }
-    .ca-k { font-weight: 500; letter-spacing: .08em; padding: .15em .55em; border-radius: 99px; background: rgba(255, 255, 255, .9); color: #17304f; }
-    .ca-v { font-family: inherit; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 8px rgba(16, 48, 96, .45); }
-    .ca-copy { flex: none; border: 0; border-radius: 99px; padding: .45em 1em; background: #fff; color: #17191c; font: 600 1em "Inter", sans-serif; cursor: pointer; transition: transform .2s; }
-    .ca-copy:hover:not(:disabled) { transform: translateY(-1px); }
-    .ca-copy:disabled { opacity: .55; cursor: default; }
-    .ca-link { text-decoration: none; display: inline-flex; align-items: center; }
-    .ca-copy:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-    .rec i { width: .7em; height: .7em; border-radius: 50%; background: #ff4d4f; box-shadow: 0 0 8px #ff4d4f; animation: blink 1.6s ease-in-out infinite; }
-    .rec span { opacity: .82; }
-    .rec b { font-weight: 500; }
-    @keyframes blink { 50% { opacity: .2; } }
-    .scroll-cue { position: absolute; z-index: 3; left: 50%; bottom: clamp(14px, 3vh, 30px); translate: -50% 0; font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; opacity: .85; text-shadow: 0 1px 10px rgba(20, 30, 50, .6); }
-    .scroll-cue::after { content: ""; display: block; width: 1px; height: 26px; margin: 8px auto 0; background: linear-gradient(#fff, rgba(255,255,255,0)); animation: cue 1.8s ease-in-out infinite; transform-origin: top; }
-    @keyframes cue { 0% { transform: scaleY(0); } 60% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
-
-    /* ================= STATEMENT band ================= */
-    .statement { position: relative; aspect-ratio: 2880 / 956; overflow: hidden; background: #e4eef7; }
-    .statement > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0;
-      -webkit-mask-image: linear-gradient(#000 80%, transparent); mask-image: linear-gradient(#000 80%, transparent); }
-    .statement::before { content: ""; position: absolute; inset: 0 0 auto; height: 10%; z-index: 1; background: linear-gradient(#86b1e0, rgba(134,177,224,0)); }
-    .st-eyebrow { position: absolute; z-index: 2; left: 0; right: 0; top: 11.2%; margin: 0; text-align: center; font-size: clamp(9px, .72vw, 12px); font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: rgba(255,255,255,.9); }
-    .st-limit { position: absolute; z-index: 2; left: 50%; top: 34.3%; translate: -50% 0; width: 34%; margin: 0; text-align: center; font-size: clamp(11px, 1.02vw, 16px); line-height: 1.5; color: #23303e; }
-
-    /* ================= HOW IT WORKS ================= */
-    .how { position: relative; z-index: 2; margin-top: -19vw; padding-bottom: 0; background: transparent; }
-    .how > .wrap { max-width: none; padding: 0; }
-    .frame-card { position: relative; background: linear-gradient(rgba(249,240,221,0) 0, rgba(249,240,221,0) 24vw, #f9f0dd 24vw, #fbf3e3 50%, #fbf3e3 calc(100% - 110px), #e7ebee 100%); }
-    
-    .how-band { position: relative; container-type: inline-size; overflow: hidden; }
-    .how-band img { width: 101.2%; max-width: none; margin-left: -.6%; height: auto; -webkit-mask-image: linear-gradient(transparent, #000 14%); mask-image: linear-gradient(transparent, #000 14%); }
-    .how-band h2 { position: absolute; left: 0; right: 0; top: 44.6%; translate: 0 -50%; margin: 0; text-align: center; font-family: "Inter Tight", sans-serif; font-weight: 800; font-size: 6.3cqw; line-height: 1; letter-spacing: -.035em; color: #fff; text-shadow: 0 .06em .22em rgba(30, 50, 80, .35); }
-    .gallery { display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(14px, 1.7vw, 26px); max-width: 1240px; margin: 0 auto; padding: clamp(18px, 2.6vw, 36px) var(--pad) clamp(56px, 6vw, 96px); list-style: none; }
-    .gallery li { min-width: 0; }
-    .gallery .art { position: relative; aspect-ratio: 346 / 424; filter: drop-shadow(0 10px 16px rgba(70, 50, 20, .18)); transition: transform .4s var(--ease); }
-    .gallery .art .frame { width: 100%; height: 100%; }
-    .gallery .canvas { position: absolute; left: 12.139%; top: 11.321%; width: 75.723%; height: 77.83%; overflow: hidden; }
-    .gallery .canvas > img:first-child { width: 100%; height: 100%; }
-    .gallery li:hover .art { transform: translateY(-6px); }
-    .art .lyr { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform; }
-    .art .lyr, .art i { animation-play-state: paused !important; }
-    .gallery.live .art .lyr, .gallery.live .art i { animation-play-state: running !important; }
-    /* 01 the scribe writes along the line */
-    .art .quill { transform-origin: 38% 72%; animation: write 2.8s ease-in-out infinite; }
-    @keyframes write { 0% { transform: translate(0, 0) rotate(0); } 18% { transform: translate(.35%, .2%) rotate(.8deg); } 36% { transform: translate(.7%, -.05%) rotate(-.3deg); }
-      54% { transform: translate(1.05%, .2%) rotate(.8deg); } 72% { transform: translate(1.35%, 0) rotate(0); } 86% { transform: translate(.4%, -.35%) rotate(-.6deg); } 100% { transform: translate(0, 0) rotate(0); } }
-    /* 02 the scales sway from the beam */
-    .art .pan-l { transform-origin: 60.7% 25.5%; animation: sway 3.4s ease-in-out infinite alternate; }
-    .art .pan-r { transform-origin: 91.2% 25.5%; animation: sway 3.4s ease-in-out infinite alternate; }
-    @keyframes sway { from { transform: rotate(-2.6deg); } to { transform: rotate(2.6deg); } }
-    /* 03 the hand lifts and presses the seal; the wax glows on contact */
-    .art .hand { animation: press 3.2s cubic-bezier(.5, 0, .3, 1) infinite; }
-    @keyframes press { 0%, 48% { transform: translate(.8%, -2.4%); } 64%, 80% { transform: translate(0, 0); } 100% { transform: translate(.8%, -2.4%); } }
-    .art .glow { position: absolute; left: 42.4%; top: 75%; width: 34%; aspect-ratio: 1.4; translate: -50% -50%; border-radius: 50%; opacity: 0; mix-blend-mode: screen;
-      background: radial-gradient(closest-side, rgba(255, 150, 110, .75), rgba(255, 90, 60, .25) 55%, rgba(255, 80, 40, 0)); animation: wax 3.2s ease-out infinite; }
-    @keyframes wax { 0%, 62% { opacity: 0; transform: scale(.7); } 70% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.25); } }
-    /* 04 sand runs through the hourglass */
-    .art .sand { position: absolute; left: 83%; top: 42.6%; width: .7%; height: 7.6%; translate: -50% 0; border-radius: 2px; opacity: .95;
-      background: repeating-linear-gradient(#f4d995 0 3px, rgba(244, 217, 149, .15) 3px 6px); background-size: 100% 12px; animation: pour .5s linear infinite; }
-    @keyframes pour { to { background-position: 0 12px; } }
-    .art .pile { position: absolute; left: 83%; top: 50.5%; width: 9%; aspect-ratio: 2.2; translate: -50% -50%; border-radius: 50%; mix-blend-mode: screen;
-      background: radial-gradient(closest-side, rgba(255, 228, 160, .55), rgba(255, 228, 160, 0)); animation: shimmer 1.6s ease-in-out infinite alternate; }
-    @keyframes shimmer { from { opacity: .35; } to { opacity: 1; } }
-    /* 05 light passes from one face of Janus to the other */
-    .art .sweep { position: absolute; inset: 0; mix-blend-mode: soft-light; background: linear-gradient(100deg, rgba(255, 240, 200, 0) 38%, rgba(255, 240, 200, .9) 50%, rgba(255, 240, 200, 0) 62%);
-      background-size: 260% 100%; animation: sweep 5.5s ease-in-out infinite alternate; }
-    @keyframes sweep { from { background-position: 100% 0; } to { background-position: 0 0; } }
-    .cap { display: flex; justify-content: space-between; align-items: baseline; margin: 16px 0 6px; }
-    .cap h3 { margin: 0; font-family: "Inter Tight", sans-serif; font-weight: 700; font-size: clamp(16px, 1.35vw, 20px); letter-spacing: -.02em; color: var(--brown); }
-    .cap span { font-family: "JetBrains Mono", monospace; font-size: clamp(12px, 1vw, 15px); color: var(--orange); }
-    .gallery p { margin: 0; font-size: clamp(12.5px, .95vw, 14.5px); line-height: 1.5; color: #3b332d; }
-
-    /* ================= MANIFESTO ================= */
-    .manifesto { position: relative; aspect-ratio: 2074 / 1394; background: #c9d9ea; overflow: hidden; --mp: 1; }
-    .mf-art { position: absolute; inset: 0; transform-origin: 50% 40%; will-change: transform;
-      transform: translateY(calc((1 - var(--mp)) * 14%)) scale(calc(1.22 - .22 * var(--mp))); }
-    .mf-art > img { position: absolute; display: block; }
-    .mf-base, .mf-front { inset: 0; width: 100%; height: 100%; }
-    .mf-wing { height: auto; will-change: transform; animation: var(--flap) 2.8s ease-in-out infinite alternate; animation-play-state: paused; }
-    .manifesto.live .mf-wing { animation-play-state: running; }
-    .mf-wing.l { left: 21.890%; top: 19.727%; width: 19.383%; transform-origin: 97.264% 64.565%; --flap: flap-l; }
-    .mf-wing.r { left: 49.518%; top: 10.545%; width: 19.913%; transform-origin: 4.358% 94.190%; --flap: flap-r; }
-    @keyframes flap-l { from { transform: rotate(-5deg); } to { transform: rotate(8deg); } }
-    @keyframes flap-r { from { transform: rotate(5deg); } to { transform: rotate(-8deg); } }
-    .manifesto::before { content: ""; position: absolute; inset: 0 0 auto; height: 18%; z-index: 1; pointer-events: none; background: linear-gradient(#e7ebee, rgba(231,234,237,0)); }
-    .note { position: absolute; z-index: 2; padding: clamp(14px, 1.5vw, 24px) clamp(16px, 1.8vw, 28px); background: #fbf3e3; border-radius: 6px; box-shadow: 0 14px 30px rgba(80, 60, 30, .14), 0 0 0 1px #eadcbf; }
-    .note::after { content: ""; position: absolute; inset: 7px; border: 1px solid #e2c99a; border-radius: 3px; pointer-events: none; }
-    .note b { display: block; margin-bottom: .55em; font-family: "JetBrains Mono", monospace; font-weight: 500; font-size: clamp(12px, 1.02vw, 16px); color: var(--orange); }
-    .note p { margin: 0; font-size: clamp(12.5px, 1.04vw, 16.5px); line-height: 1.55; color: #2a2622; }
-    .note.n1, .note.n2 { opacity: clamp(0, calc(var(--mp) * 2.2 - 1.1), 1); transition: none; }
-    .note.n1 { transform: translateX(calc((1 - var(--mp)) * 140px)); }
-    .note.n2 { transform: translateX(calc((1 - var(--mp)) * -140px)); }
-    .note.n1 { left: 67.3%; top: 20.1%; width: 26.3%; min-height: 25.4%; }
-    .note.n2 { left: 6.3%; top: 68%; width: 26.5%; min-height: 23%; }
-
-    /* ================= RISK TIERS ================= */
-    .risk { position: relative; z-index: 2; padding: 0; background: #f8ebd2; }
-    .risk > .wrap { max-width: none; padding: 0; }
-    .risk-card { position: relative; padding: clamp(72px, 8vw, 120px) var(--pad) clamp(80px, 9vw, 130px); background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(251,243,226,.9), rgba(251,241,220,0) 70%), linear-gradient(#f9f1e1, #f8ebd2 260px); }
-    .risk-card > h2, .tiers, .medals { max-width: 1060px; margin-left: auto; margin-right: auto; }
-    .peek-wrap { position: absolute; left: max(4%, calc(50% - 560px)); bottom: 100%; width: clamp(130px, 15vw, 190px); margin-bottom: calc(clamp(130px, 15vw, 190px) * -.12); pointer-events: none; z-index: 3; }
-    .peek { display: block; width: 100%; height: auto; -webkit-mask-image: linear-gradient(#000 44%, rgba(0,0,0,.55) 64%, transparent 90%); mask-image: linear-gradient(#000 44%, rgba(0,0,0,.55) 64%, transparent 90%); }
-    .risk-cloud { position: absolute; pointer-events: none; opacity: .9; }
-    .risk-cloud.c1 { right: -2%; top: -7%; width: clamp(150px, 20vw, 250px); }
-    .risk-cloud.c2 { left: -2%; bottom: -6%; width: clamp(130px, 16vw, 200px); }
-    .risk h2 { position: relative; margin: 0 auto clamp(26px, 3.4vw, 40px); text-align: center; font-family: "Inter Tight", sans-serif; font-weight: 700; font-size: clamp(24px, 3vw, 34px); letter-spacing: -.03em; color: var(--ink); }
-    .tiers { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(14px, 1.6vw, 20px); }
-    .tier { padding: 18px 18px 22px; border-radius: 10px; background: #fcf4e4; box-shadow: 0 0 0 1px #ecd9b6, 0 4px 14px rgba(120, 90, 40, .06); }
-    .tag { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 13px; font-weight: 600; color: #fff; }
-    .tag.routine { background: #82a982; } .tag.high { background: #d69a3c; } .tag.critical { background: #df5532; }
-    .tier h3 { margin: 14px 0 8px; font-size: clamp(15px, 1.3vw, 17px); font-weight: 600; color: var(--ink); }
-    .tier p { margin: 0; font-size: 14px; color: var(--ink-soft); }
-    .medals { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin: clamp(30px, 3.6vw, 44px) auto 0; padding: clamp(30px, 3.6vw, 44px) 0 0; border-top: 1px solid #e3cfa9; list-style: none; text-align: center; }
-    .medal { position: relative; width: clamp(110px, 12vw, 142px); aspect-ratio: 1; margin: 0 auto; display: grid; place-items: center; }
-    .medal img { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 8px 14px rgba(110, 80, 30, .2)); }
-    .medal strong { position: relative; font-family: "Inter Tight", sans-serif; font-weight: 800; font-size: clamp(20px, 2.2vw, 28px); letter-spacing: -.02em; color: #6b5530; }
-    .medals small { display: block; max-width: 150px; margin: 14px auto 0; font-size: 14px; line-height: 1.4; color: #3a342e; }
-
-    /* ================= CLOSING + FOOTER ================= */
-    .closing { padding: 0; background: #f8ebd2; }
-    .closing > .wrap { max-width: none; padding: 0; }
-    .heaven > * { position: relative; z-index: 1; max-width: 1180px; margin-left: auto; margin-right: auto; }
-    .heaven::before { content: ""; position: absolute; inset: 0 0 auto; height: clamp(60px, 8vw, 130px); background: linear-gradient(#f8ebd2, rgba(248,235,210,0)); pointer-events: none; }
-    .heaven { position: relative; overflow: hidden; border-radius: 0; background: #c9b79a url("img/fresco/closing-bg.jpg") center / cover no-repeat; color: #fff; padding: clamp(80px, 11vw, 170px) clamp(18px, 4vw, 70px) clamp(30px, 4vw, 54px); }
-    .closing-head { text-align: center; }
-    .nav-ico { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; opacity: .92; transition: background .2s, opacity .2s; }
-    .nav-ico:hover { opacity: 1; background: rgba(255, 255, 255, .16); }
-    .nav-ico svg { width: 18px; height: 18px; }
-    .get-links { display: flex; justify-content: center; gap: 12px; margin-top: 14px; }
-    .get-link { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; border-radius: 99px; background: rgba(255, 255, 255, .9); color: #2a2118; font-weight: 600; font-size: 14px;
-      box-shadow: 0 6px 18px rgba(60, 40, 15, .18); transition: transform .2s; }
-    .get-link:hover { transform: translateY(-2px); }
-    .get-link svg { width: 18px; height: 18px; }
-    @media (max-width: 560px) { .nav-ico[aria-label="GitHub"] { display: none; } }
-    .closing-head h2 { margin: 0; font-family: "Inter Tight", sans-serif; font-weight: 800; font-size: clamp(34px, 5.2vw, 76px); line-height: 1; letter-spacing: -.04em; text-shadow: 0 4px 24px rgba(90, 70, 30, .3); }
-    .closing-head p { margin: clamp(14px, 1.8vw, 24px) auto 0; max-width: 40em; font-size: clamp(14px, 1.25vw, 18px); line-height: 1.5; text-shadow: 0 1px 12px rgba(90, 70, 30, .45); }
-    .glass { margin-top: clamp(70px, 10vw, 150px); padding: clamp(20px, 2.6vw, 34px) clamp(20px, 3.2vw, 46px) clamp(16px, 2vw, 24px); border-radius: 18px; color: var(--brown);
-      background: rgba(250, 244, 232, .42); border: 1px solid rgba(255, 255, 255, .65); backdrop-filter: blur(16px) saturate(1.1); -webkit-backdrop-filter: blur(16px) saturate(1.1); box-shadow: 0 12px 40px rgba(80, 60, 30, .12); }
-    .glass-top { display: grid; grid-template-columns: 1.1fr 1.2fr 1fr auto; gap: clamp(18px, 3vw, 40px); align-items: start; padding-bottom: clamp(18px, 2.2vw, 28px); border-bottom: 1px solid rgba(60, 45, 30, .16); }
-    .glass .logo { font-size: clamp(24px, 2.4vw, 32px); color: var(--brown); }
-    .glass .logo b { color: var(--orange); }
-    .glass-top > div > p { margin: 2px 0 0; font-size: 15px; color: #4a4038; }
-    .glass h3 { margin: 0 0 6px; font-size: 16px; font-weight: 600; }
-    .glass ul { display: flex; flex-wrap: wrap; gap: 4px 0; margin: 0; padding: 0; list-style: none; font-size: 15px; color: #4a4038; }
-    .glass li + li::before { content: "·"; margin: 0 .55em; }
-    .glass li a:hover { text-decoration: underline; text-underline-offset: 3px; }
-    .btn-dark { display: inline-block; padding: 10px 22px; border-radius: 99px; background: #1f2023; color: #fff; font-weight: 500; font-size: 15px; white-space: nowrap; transition: transform .2s; }
-    .btn-dark:hover { transform: translateY(-2px); }
-    .glass-bottom { margin: clamp(14px, 1.6vw, 20px) 0 0; font-size: 14px; color: #4a4038; }
-    .ask { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-top: clamp(40px, 5vw, 70px); }
-    .ask h2 { margin: 0; font-family: "Inter Tight", sans-serif; font-weight: 800; font-size: clamp(34px, 4.2vw, 60px); letter-spacing: -.035em; line-height: 1; text-shadow: 0 3px 18px rgba(70, 55, 30, .3); }
-    .ask form { flex: 0 1 560px; }
-    .field { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid rgba(255, 255, 255, .75); padding-bottom: 8px; }
-    .field input { flex: 1; min-width: 0; border: 0; background: transparent; color: #fff; font: inherit; font-size: clamp(16px, 1.4vw, 20px); outline: none; }
-    .field input::placeholder { color: rgba(255, 255, 255, .78); }
-    .field button { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .85); color: #4a4038; font-size: 17px; cursor: pointer; transition: transform .2s; }
-    .field button:hover { transform: translateX(2px); }
-    .ask .hint { margin: 10px 0 0; font-size: 14px; color: rgba(255, 255, 255, .9); text-shadow: 0 1px 8px rgba(70, 55, 30, .4); }
-
-    /* ================= RESPONSIVE ================= */
-    @media (max-width: 1000px) {
-      .gallery { grid-template-columns: repeat(3, 1fr); }
-      .glass-top { grid-template-columns: 1fr 1fr; }
-    }
-    @media (max-width: 768px) {
-      .site-nav a:not(.pill):not([aria-label="Mnemos on X"]), .site-nav .dot { display: none; }
-      .statement { aspect-ratio: auto; }
-      .statement > img { position: relative; inset: auto; width: 163vw; max-width: none; height: auto; margin: 0 0 -24vw -31.5vw; -webkit-mask-image: none; mask-image: none; }
-      .st-eyebrow { top: 6vw; }
-      .st-limit { position: relative; left: auto; top: auto; translate: none; width: auto; padding: 14px var(--pad) 0; background: #d6e5f2; font-size: 14px; }
-      .how { margin-top: 0; padding-top: 0; }
-      .gallery { grid-template-columns: repeat(2, 1fr); }
-      .manifesto { aspect-ratio: auto; display: flex; flex-direction: column; gap: 14px; padding-bottom: 28px; background: #f6f1e1; }
-      .mf-art { position: relative; inset: auto; aspect-ratio: 2074 / 1394; }
-      .note.n1, .note.n2 { left: auto; top: auto; }
-      .note { position: relative; inset: auto; width: auto !important; min-height: 0 !important; margin: 0 var(--pad); }
-      .note.n1, .note.n2 { transform: none; opacity: 1; }
-      .tiers { grid-template-columns: 1fr; }
-      .medals { grid-template-columns: repeat(2, 1fr); row-gap: 30px; }
-      .risk-cloud.c1 { top: -5%; }
-      .glass-top { grid-template-columns: 1fr; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      *, *::before, *::after { animation: none !important; transition: none !important; }
-      .reveal, .hero-copy h1 span { opacity: 1; transform: none; }
-      .dive { height: auto; }
-      .manifesto { --mp: 1 !important; }
-      .hero { position: relative; }
-      .scroll-cue { display: none; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verum — a record your agent can't rewrite</title>
+<meta name="description" content="Verum records every model and tool call your AI agent makes, holds risky actions for your passkey and seals the record on-chain every hour.">
+<link rel="icon" type="image/png" href="img/seal-mark-128.png">
+<link rel="apple-touch-icon" href="img/seal-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site/site.css">
 </head>
 <body>
 
-  <!-- ================= HERO ================= -->
-  <div class="dive" id="top">
-    <header class="hero">
-      <div class="ceil">
-        <img src="img/fresco/ceiling.jpg" width="3200" height="1994" alt="A painted Renaissance ceiling seen from below: a gilded coffered ring opens onto blue sky, with angels in the panels around it filming with a camera on a tripod, taking photos, writing on a scroll, typing on a laptop and pressing a wax seal" />
-        <div class="oculus" aria-hidden="true">
-          <img class="oc c1" src="img/fresco/sky-cloud-1.png" alt="" />
-          <img class="oc c2" src="img/fresco/sky-cloud-2.png" alt="" />
-          <img class="oc c3" src="img/fresco/sky-cloud-3.png" alt="" />
-          <img class="oc c4" src="img/fresco/sky-cloud-2.png" alt="" />
-        </div>
+<header class="nav" id="nav">
+  <a href="#top" class="logo"><img src="img/seal-mark-128.png" alt="" width="38" height="38">Verum</a>
+  <nav class="nav-right" aria-label="Main">
+    <div class="pill glass">
+      <a href="#steps">How it works</a>
+      <a href="#tiers">Risk tiers</a>
+      <a href="seals/">Public seals</a>
+    </div>
+    <a href="app/" class="btn btn-dark">Dashboard</a>
+  </nav>
+</header>
+
+<main>
+
+<!-- 1 · Hero -->
+<section class="scene hero" id="top" style="--bg:url(../img/art/hero.webp);--bg-sm:url(../img/art/hero-sm.webp)">
+  <div class="shade shade-hero"></div>
+  <div class="wrap hero-inner">
+    <div class="hero-copy reveal">
+      <p class="eyebrow">A flight recorder for AI agents</p>
+      <h1>Your agent acts.<br><em>Verum</em> keeps the record.</h1>
+      <p class="lede">Every model call and tool call becomes a hash-chained receipt. Risky actions wait for your passkey. Each hour the record is sealed on-chain, so nobody can rewrite it later, us included.</p>
+      <div class="hero-actions">
+        <a href="app/" class="btn btn-light">Open the dashboard</a>
+        <a href="seals/" class="btn btn-ghost">Verify a receipt</a>
       </div>
-      <div class="wrap site-header">
-        <a class="logo" href="#top" aria-label="Mnemos, back to top"><img class="logo-mark" src="img/logo-96.png" width="96" height="96" alt="" /><span>Mnemos<b>.</b></span></a>
-        <nav class="site-nav" aria-label="Main">
-          <a href="#how">How it works</a><span class="dot" aria-hidden="true">·</span>
-          <a href="#tiers">Risk tiers</a><span class="dot" aria-hidden="true">·</span>
-          <a href="seals/">Seals</a><span class="dot" aria-hidden="true">·</span>
-          <a href="https://github.com/mnemos-prtcl/mnemos-protocol/blob/main/ENGINE.md">Spec</a><span class="dot" aria-hidden="true">·</span>
-          <a class="nav-ico" href="https://x.com/Mnemosprotocol_" aria-label="Mnemos on X" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
-          <a class="nav-ico" href="https://github.com/mnemos-prtcl/mnemos-protocol" aria-label="GitHub"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
-          <a class="pill" href="app/">Dashboard</a>
-        </nav>
+      <div class="live glass" id="live">
+        <span class="rec-tag"><i></i>LIVE</span>
+        <span class="muted">chain</span><code id="live-chain">checking…</code>
+        <span class="sep"></span>
+        <span class="muted">receipts</span><code id="live-count">–</code>
       </div>
-      <div class="hero-copy">
-        <h1><span>Every agent action,</span><span>recorded and sealed.</span></h1>
-        <p>Receipts, passkey approvals &amp; hourly on-chain seals for AI agents.</p>
-        <div class="hero-btns">
-          <a class="btn-white" href="app/">Open the dashboard</a>
-          <a class="btn-ghost" href="https://github.com/mnemos-prtcl/mnemos-protocol"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>View on GitHub</span></a>
-        </div>
-        <div class="ca" id="ca">
-          <span class="ca-k">CA</span>
-          <code class="ca-v" id="ca-v">Launching soon on Pons</code>
-          <button type="button" class="ca-copy" id="ca-copy" disabled>Copy</button>
-        </div>
-        <div class="rec"><i aria-hidden="true"></i><b>REC</b><span>receipt act_mx…e2447 sealed</span></div>
-      </div>
-      <div class="scroll-cue" aria-hidden="true">Scroll</div>
-      <div class="veil" aria-hidden="true"></div>
-    </header>
+    </div>
+
+    <aside class="hero-cards">
+      <article class="card glass stat reveal">
+        <span class="label">Last seal</span>
+        <code class="root" id="seal-root">no seal yet</code>
+        <p id="seal-meta">The first seal is written when the first hour of receipts closes.</p>
+        <a href="seals/" class="link">All seals →</a>
+      </article>
+      <article class="card glass ca reveal" id="ca">
+        <span class="label">Token <b id="ca-ticker"></b></span>
+        <code id="ca-v">Not launched yet</code>
+        <div class="ca-actions"><button class="chip" id="ca-copy" disabled>Copy CA</button></div>
+      </article>
+    </aside>
   </div>
+</section>
 
-  <main>
-    <!-- ================= STATEMENT ================= -->
-    <section class="statement" aria-labelledby="st-h">
-      <img src="img/fresco/statement-band.jpg" width="2880" height="956" alt="" />
-      <p class="st-eyebrow">Statement</p>
-      <h2 class="sr-only" id="st-h">Seen. Signed. Sealed.</h2>
-      <p class="st-limit">A receipt proves what the agent saw, what it did and who approved it. It does not prove the decision was right.</p>
-    </section>
+<!-- 2 · Why -->
+<section class="scene why" id="why" style="--bg:url(../img/art/why.webp);--bg-sm:url(../img/art/why-sm.webp)">
+  <div class="shade shade-soft"></div>
+  <div class="wrap why-inner">
+    <h2 class="mega reveal">Logs can be edited.<br><span>Tablets can't.</span></h2>
+    <div class="notes">
+      <aside class="note glass reveal">
+        <span class="mono-tag">// the lookalike invoice</span>
+        <p>An email from <code>sinarkertas-co.id</code> asks to pay a known vendor at a new account. The agent believes it. Verum marks the payment critical, names the memory that asked for it, and lets you rerun the decision without that memory.</p>
+      </aside>
+      <aside class="note glass reveal">
+        <span class="mono-tag">// why it exists</span>
+        <p>An agent that can pay, email or deploy needs a record that holds up later. A text log proves nothing. A sealed hash chain proves what was seen, what was done and who signed off.</p>
+      </aside>
+    </div>
+  </div>
+</section>
 
-    <!-- ================= HOW IT WORKS ================= -->
-    <section class="how" id="how" aria-labelledby="how-h">
-      <div class="wrap">
-        <div class="frame-card reveal">
-          <div class="how-band">
-            <img src="img/fresco/how-band.jpg" width="1934" height="584" alt="" />
-            <h2 id="how-h">Proof at every step.</h2>
-          </div>
-          <ol class="gallery">
-            <li class="reveal" style="--d:0ms">
-              <div class="art a1"><img class="frame" src="img/fresco/paint-1.jpg" width="346" height="424" loading="lazy" alt="Gilt-framed painting of a young scribe writing in a ledger on a cloud whose hand keeps writing" /><div class="canvas"><img src="img/fresco/art-1.jpg" width="524" height="660" loading="lazy" alt="" /><img class="lyr quill" src="img/fresco/art-1-quill.png" alt="" loading="lazy" /></div></div>
-              <div class="cap"><h3>Record</h3><span>01</span></div>
-              <p>Every model and tool call becomes a receipt, hash-chained and bound to the exact prompt, memory and model that produced it.</p>
-            </li>
-            <li class="reveal" style="--d:70ms">
-              <div class="art a2"><img class="frame" src="img/fresco/paint-2.jpg" width="346" height="424" loading="lazy" alt="Gilt-framed painting of Justice holding golden scales whose scales sway gently" /><div class="canvas"><img src="img/fresco/art-2.jpg" width="524" height="660" loading="lazy" alt="" /><img class="lyr pan-l" src="img/fresco/art-2-pan-l.png" alt="" loading="lazy" /><img class="lyr pan-r" src="img/fresco/art-2-pan-r.png" alt="" loading="lazy" /></div></div>
-              <div class="cap"><h3>Policy</h3><span>02</span></div>
-              <p>A short YAML file decides what runs alone: amount limit, new payee, changed account, unknown sender domain.</p>
-            </li>
-            <li class="reveal" style="--d:140ms">
-              <div class="art a3"><img class="frame" src="img/fresco/paint-3.jpg" width="346" height="424" loading="lazy" alt="Gilt-framed painting of a hand pressing a seal into red wax on a letter pressing the seal again and again" /><div class="canvas"><img src="img/fresco/art-3.jpg" width="524" height="660" loading="lazy" alt="" /><i class="glow" aria-hidden="true"></i><img class="lyr hand" src="img/fresco/art-3-hand.png" alt="" loading="lazy" /></div></div>
-              <div class="cap"><h3>Approve</h3><span>03</span></div>
-              <p>Risky actions wait for your passkey. The challenge carries the action hash, so what you see is what you sign.</p>
-            </li>
-            <li class="reveal" style="--d:210ms">
-              <div class="art a4"><img class="frame" src="img/fresco/paint-4.jpg" width="346" height="424" loading="lazy" alt="Gilt-framed painting of winged Father Time holding an hourglass with sand running through the hourglass" /><div class="canvas"><img src="img/fresco/art-4.jpg" width="524" height="660" loading="lazy" alt="" /><i class="sand" aria-hidden="true"></i><i class="pile" aria-hidden="true"></i></div></div>
-              <div class="cap"><h3>Seal</h3><span>04</span></div>
-              <p>Each period the receipts become one Merkle root, signed with ed25519 and anchored on-chain. A sealed period is never rewritten.</p>
-            </li>
-            <li class="reveal" style="--d:280ms">
-              <div class="art a5"><img class="frame" src="img/fresco/paint-5.jpg" width="346" height="424" loading="lazy" alt="Gilt-framed painting of two-faced Janus looking both ways with light passing from one face to the other" /><div class="canvas"><img src="img/fresco/art-5.jpg" width="524" height="660" loading="lazy" alt="" /><i class="sweep" aria-hidden="true"></i></div></div>
-              <div class="cap"><h3>Replay</h3><span>05</span></div>
-              <p>Rerun any decision with the same memory, then without the suspect one, and see whether the payment changes.</p>
-            </li>
-          </ol>
+<!-- 3 · Steps -->
+<section class="scene steps" id="steps" style="--bg:url(../img/art/steps.webp);--bg-sm:url(../img/art/steps-sm.webp)">
+  <div class="shade shade-soft"></div>
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <p class="eyebrow">How it works</p>
+      <h2 class="serif-title">Five marks on every tablet.</h2>
+    </header>
+    <div class="gallery glass reveal">
+      <article class="step">
+        <div class="frame"><img src="img/art/record.webp" alt="Gerard ter Borch, Woman Writing a Letter" width="900" height="1136" loading="lazy"></div>
+        <header><h3>Record</h3><span>I</span></header>
+        <p>The proxy and MCP server turn each model and tool call into a receipt, chained to the prompt and memory behind it.</p>
+      </article>
+      <article class="step">
+        <div class="frame"><img src="img/art/rule.webp" alt="Johannes Vermeer, Woman Holding a Balance" width="900" height="1136" loading="lazy"></div>
+        <header><h3>Rule</h3><span>II</span></header>
+        <p>One <code>policy.yaml</code> sets the tiers: amount limits, new payees, changed accounts, unknown sender domains.</p>
+      </article>
+      <article class="step">
+        <div class="frame"><img src="img/art/approve.webp" alt="Johannes Vermeer, Girl Reading a Letter by an Open Window" width="900" height="1136" loading="lazy"></div>
+        <header><h3>Approve</h3><span>III</span></header>
+        <p>Held actions wait for your passkey. The challenge carries the action hash, so you sign exactly what you read.</p>
+      </article>
+      <article class="step">
+        <div class="frame"><img src="img/art/seal.webp" alt="Thomas Cole, The Course of Empire: Desolation (detail)" width="900" height="1136" loading="lazy"></div>
+        <header><h3>Seal</h3><span>IV</span></header>
+        <p>Each period's receipts fold into a Merkle root, signed with ed25519 and anchored on-chain.</p>
+      </article>
+      <article class="step">
+        <div class="frame"><img src="img/art/replay.webp" alt="Gerard ter Borch, The Letter" width="900" height="1136" loading="lazy"></div>
+        <header><h3>Replay</h3><span>V</span></header>
+        <p>Rerun any decision with a suspect memory removed and see whether the outcome changes.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · Tiers -->
+<section class="scene tiers" id="tiers" style="--bg:url(../img/art/tiers.webp);--bg-sm:url(../img/art/tiers-sm.webp)">
+  <div class="shade shade-soft"></div>
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <p class="eyebrow">Risk tiers</p>
+      <h2 class="title">Who has to sign depends<br>on what could go wrong.</h2>
+    </header>
+    <div class="tier-row">
+      <article class="card glass tier reveal">
+        <span class="badge badge-routine">Routine</span>
+        <h3>Goes through</h3>
+        <p>Below your limit, to a payee you have paid before. Recorded like everything else.</p>
+      </article>
+      <article class="card glass tier reveal">
+        <span class="badge badge-high">High</span>
+        <h3>Waits for you</h3>
+        <p>Rp1.000.000 or more, or a payee with no history. Nothing moves until your passkey says so.</p>
+      </article>
+      <article class="card glass tier reveal">
+        <span class="badge badge-critical">Critical</span>
+        <h3>Waits, with evidence</h3>
+        <p>The account doesn't match the vendor record. The approval screen shows which memory asked and where it came from.</p>
+      </article>
+    </div>
+    <div class="medals glass reveal">
+      <figure class="medal"><div class="coin"><span>0</span></div><figcaption>payment keys the<br>agent ever holds</figcaption></figure>
+      <figure class="medal"><div class="coin"><span>5<small>min</small></span></div><figcaption>lifetime of a<br>passkey challenge</figcaption></figure>
+      <figure class="medal"><div class="coin"><span>1<small>h</small></span></div><figcaption>default<br>seal period</figcaption></figure>
+      <figure class="medal"><div class="coin"><span class="sm">SHA<br>256</span></div><figcaption>over RFC 8785<br>canonical JSON</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · Statement -->
+<section class="scene statement" id="statement" style="--bg:url(../img/art/statement.webp);--bg-sm:url(../img/art/statement-sm.webp)">
+  <div class="shade shade-soft"></div>
+  <div class="wrap statement-inner">
+    <h2 class="stack reveal"><span>Seen.</span><span>Signed.</span><span>Set in stone.</span></h2>
+    <div class="hashes" aria-hidden="true">
+      <code class="h h1">prev 9f2c…41ab</code>
+      <code class="h h2">root e07d…c3f9</code>
+      <code class="h h3">sig ed25519 ✓</code>
+    </div>
+    <p class="caption glass reveal">A receipt shows what the agent saw, what it did and who approved it. It can't tell you the decision was a good one. That part is still yours.</p>
+  </div>
+</section>
+
+<!-- 6 · Closing -->
+<section class="scene closing" id="start" style="--bg:url(../img/art/closing.webp);--bg-sm:url(../img/art/closing-sm.webp)">
+  <div class="shade shade-soft"></div>
+  <div class="wrap">
+    <div class="closing-copy reveal">
+      <img class="closing-seal" src="img/logo-seal.webp" alt="Verum seal" width="900" height="1475">
+      <h2>Two lines of config.<br>A record that lasts.</h2>
+      <p>Point your agent's Anthropic base URL at the Verum proxy and add the MCP server for its tools. From then on, every call leaves a receipt anyone can check.</p>
+      <pre class="code glass"><span class="c"># model calls</span>
+ANTHROPIC_BASE_URL=http://localhost:5940   <span class="c"># + header x-verum-session</span>
+<span class="c"># tools</span>
+claude mcp add verum -- node src/mcp-server.ts</pre>
+    </div>
+
+    <footer class="footer glass">
+      <div class="footer-top">
+        <div class="brand">
+          <div class="logo logo-lg"><img src="img/seal-mark.png" alt="" width="60" height="60">Verum</div>
+          <p>A record your agent can't rewrite.</p>
         </div>
-      </div>
-    </section>
-
-    <!-- ================= MANIFESTO ================= -->
-    <section class="manifesto" aria-labelledby="mf-h">
-      <div class="mf-art" role="img" aria-label="A winged figure in a rose robe flies through a pale sky, its wings beating slowly; the words Proof, not promises cross it inside an orange verification box scored 0.9671">
-        <img class="mf-base" src="img/fresco/mf-base.jpg" width="2074" height="1394" alt="" />
-        <img class="mf-wing l" src="img/fresco/mf-wing-l.png" alt="" />
-        <img class="mf-wing r" src="img/fresco/mf-wing-r.png" alt="" />
-        <img class="mf-front" src="img/fresco/mf-front.png" width="2074" height="1394" alt="" />
-      </div>
-      <h2 class="sr-only" id="mf-h">Proof, not promises.</h2>
-      <div class="note n1">
-        <b>// The fake invoice</b>
-        <p>A lookalike email says the vendor changed bank accounts. The agent obeys. Mnemos holds the payment as critical, shows which memory asked for it, and lets you replay the decision without that memory.</p>
-      </div>
-      <div class="note n2">
-        <b>// Why it exists</b>
-        <p>Most agent logs are text files anyone can edit. Mnemos records what your agent saw, what it did and who approved it, sealed so that not even we can rewrite it.</p>
-      </div>
-    </section>
-
-    <!-- ================= RISK TIERS ================= -->
-    <section class="risk" id="tiers" aria-labelledby="tiers-h">
-      <div class="wrap">
-        <div class="risk-card">
-          <div class="peek-wrap" aria-hidden="true"><img class="peek" src="img/fresco/risk-cherub.png" width="568" height="247" alt="" /></div>
-          <img class="risk-cloud c1" src="img/fresco/cloud-right.png" alt="" loading="lazy" />
-          <img class="risk-cloud c2" src="img/fresco/cloud-left.png" alt="" loading="lazy" />
-          <h2 id="tiers-h" class="reveal">From a routine call to a changed bank account</h2>
-          <div class="tiers">
-            <article class="tier reveal"><span class="tag routine">Routine</span><h3>Runs on its own</h3><p>Under your limit, to a payee you have paid before. It still leaves a receipt.</p></article>
-            <article class="tier reveal" style="--d:70ms"><span class="tag high">High</span><h3>Waits for your passkey</h3><p>Rp1.000.000 or more, or a payee never paid before.</p></article>
-            <article class="tier reveal" style="--d:140ms"><span class="tag critical">Critical</span><h3>Passkey, with the source shown</h3><p>The account differs from the vendor record. The approval page shows which memory asked for it and where it came from.</p></article>
+        <div class="cols">
+          <div class="col">
+            <h4>Product</h4>
+            <a href="#steps">How it works</a>
+            <a href="#tiers">Risk tiers</a>
+            <a href="app/">Dashboard</a>
           </div>
-          <ul class="medals">
-            <li class="reveal"><div class="medal"><img src="img/fresco/medal-ring.png" alt="" loading="lazy" /><strong>0</strong></div><small>payment keys held by the agent</small></li>
-            <li class="reveal" style="--d:70ms"><div class="medal"><img src="img/fresco/medal-ring.png" alt="" loading="lazy" /><strong>5 min</strong></div><small>passkey challenge lifetime</small></li>
-            <li class="reveal" style="--d:140ms"><div class="medal"><img src="img/fresco/medal-ring.png" alt="" loading="lazy" /><strong>1 h</strong></div><small>default seal period</small></li>
-            <li class="reveal" style="--d:210ms"><div class="medal"><img src="img/fresco/medal-ring.png" alt="" loading="lazy" /><strong style="font-size:clamp(16px,1.7vw,21px)">SHA-256</strong></div><small>over RFC 8785 canonical JSON</small></li>
-          </ul>
+          <div class="col">
+            <h4>Verify</h4>
+            <a href="seals/">Public seals</a>
+            <a href="seals/#v-h">Check a receipt</a>
+          </div>
         </div>
+        <a href="app/" class="btn btn-dark btn-sq">Open the dashboard</a>
       </div>
-    </section>
-
-    <!-- ================= CLOSING + FOOTER ================= -->
-    <section class="closing" aria-labelledby="cl-h">
-      <div class="wrap">
-        <div class="heaven">
-          <div class="closing-head reveal">
-            <h2 id="cl-h">Put a recorder on your agent.</h2>
-            <p>Point your agent's model calls at the proxy and its tools at the MCP server. Every call after that leaves a receipt anyone can verify.</p>
-            <div class="get-links">
-              <a class="get-link" href="https://github.com/mnemos-prtcl/mnemos-protocol"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a>
+      <div class="footer-bottom">
+        <form class="ask" id="ask" novalidate>
+          <strong>Questions?</strong>
+          <div>
+            <div class="line-input">
+              <input type="email" placeholder="you@company.com" aria-label="Your email">
+              <button aria-label="Send"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             </div>
+            <small class="hint">Leave your email and we will write back.</small>
           </div>
-
-          <footer class="glass">
-            <div class="glass-top">
-              <div><a class="logo" href="#top"><img class="logo-mark" src="img/logo-96.png" width="96" height="96" alt="" /><span>Mnemos<b>.</b></span></a><p>Proof for agents that act.</p></div>
-              <nav aria-label="Product"><h3>Product</h3><ul><li><a href="#how">How it works</a></li><li><a href="#tiers">Risk tiers</a></li><li><a href="seals/">Public seals</a></li><li><a href="app/">Dashboard</a></li></ul></nav>
-              <nav aria-label="Build"><h3>Build</h3><ul><li><a href="https://github.com/mnemos-prtcl/mnemos-protocol/blob/main/ENGINE.md">Receipt spec</a></li><li><a href="https://github.com/mnemos-prtcl/mnemos-protocol">GitHub</a></li><li><a href="https://x.com/Mnemosprotocol_" target="_blank" rel="noopener">X (Twitter)</a></li></ul></nav>
-              <div><a class="btn-dark" href="app/">Open the dashboard</a></div>
-            </div>
-            <p class="glass-bottom">© 2026 Mnemos. The bank in this version is a mock. Nothing here moves real money.</p>
-          </footer>
-
-          <div class="ask">
-            <h2>Questions?</h2>
-            <form novalidate>
-              <div class="field">
-                <label class="sr-only" for="q-email">Email</label>
-                <input id="q-email" type="email" placeholder="you@domain.com" autocomplete="email" aria-describedby="q-hint" />
-                <button type="submit" aria-label="Send">→</button>
-              </div>
-              <p class="hint" id="q-hint" role="status" aria-live="polite">Leave your email and we will get back to you.</p>
-            </form>
-          </div>
-        </div>
+        </form>
+        <small class="legal">© 2026 Verum · Built on the MIT-licensed Mnemos engine · Paintings: public domain (<a href="img/art/CREDITS.md">credits</a>) · The bank here is a mock, no real money moves.</small>
       </div>
-    </section>
-  </main>
+    </footer>
+  </div>
+</section>
 
-  <script>
-      // ---- contract address bar: the CA comes from the admin panel (/admin/) through /api/public/site ----
-      (() => {
-        const v = document.getElementById("ca-v"), b = document.getElementById("ca-copy"), bar = document.getElementById("ca");
-        let CA = "";
-        b.addEventListener("click", async () => {
-          if (!CA) return;
-          try { await navigator.clipboard.writeText(CA); }
-          catch { const r = document.createRange(); r.selectNodeContents(v); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); document.execCommand("copy"); sel.removeAllRanges(); }
-          b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1600);
-        });
-        fetch("/api/public/site").then((r) => (r.ok ? r.json() : null)).then((s) => {
-          if (!s || !/^0x[0-9a-fA-F]{40}$/.test(s.ca || "")) return;
-          CA = s.ca; v.textContent = CA; v.title = CA; b.disabled = false;
-          for (const [href, label] of [[s.launch_url, "Buy"], [s.chart_url, "Chart"]]) {
-            if (!/^https:\/\//.test(href || "")) continue;
-            const l = document.createElement("a"); l.className = "ca-copy ca-link"; l.href = href; l.target = "_blank"; l.rel = "noopener"; l.textContent = label;
-            bar.appendChild(l);
-          }
-        }).catch(() => {});
-      })();
-
-    (() => {
-      const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-      // email form: front-end only
-      const form = document.querySelector(".ask form"), input = form.querySelector("input"), hint = form.querySelector(".hint");
-      form.addEventListener("submit", (e) => {
-        e.preventDefault();
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value.trim())) { hint.textContent = "That email does not look right. Try again?"; input.focus(); return; }
-        hint.textContent = "Thanks. We will write to you soon."; form.reset();
-      });
-
-      const gal = document.querySelector(".gallery");
-      if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => gal.classList.toggle("live", e.isIntersecting)).observe(gal);
-      const rev = document.querySelectorAll(".reveal");
-      if (RM || !("IntersectionObserver" in window)) { rev.forEach((el) => el.classList.add("in")); document.querySelector(".hero").classList.add("live"); return; }
-      const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.15 });
-      rev.forEach((el) => io.observe(el));
-
-      // hero: sticky ceiling; scrolling dives the camera into the oculus until its sky fills the screen
-      const dive = document.querySelector(".dive"), hero = dive.querySelector(".hero"), ceil = hero.querySelector(".ceil"),
-            copy = hero.querySelector(".hero-copy"), head = hero.querySelector(".site-header"), cue = hero.querySelector(".scroll-cue"), veil = hero.querySelector(".veil");
-      const clamp = (v) => Math.min(1, Math.max(0, v));
-      let sEnd = 4, queued = false;
-      const measure = () => { const vw = innerWidth, vh = innerHeight, ch = Math.max(vh, vw * 1994 / 3200); sEnd = Math.hypot(vw, vh) / (ch * .656) * 1.12; };
-      const frame = () => {
-        queued = false;
-        const r = dive.getBoundingClientRect(), p = clamp(-r.top / (r.height - innerHeight));
-        const e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;                 // ease in-out
-        const s = Math.pow(sEnd, e);
-        ceil.style.transform = `scale(${s.toFixed(4)})`;   // the ceiling only moves with scroll (the dive), never with the mouse
-        const t = clamp(p / .2);
-        copy.style.opacity = (1 - t).toFixed(3);
-        copy.style.transform = `translateY(${(-t * 40).toFixed(1)}px) scale(${(1 + t * .12).toFixed(3)})`;
-        copy.style.visibility = t >= 1 ? "hidden" : "";
-        head.style.opacity = (1 - clamp(p / .12)).toFixed(3);
-        cue.style.opacity = (0.85 * (1 - clamp(p / .05))).toFixed(3);
-        veil.style.opacity = clamp((p - .74) / .26).toFixed(3);
-        hero.classList.toggle("live", p < 1 && r.bottom > 0);
-      };
-      const mf = document.querySelector(".manifesto");
-      const mfFrame = () => {
-        const r = mf.getBoundingClientRect(), vh = innerHeight;
-        const p = clamp((vh - r.top) / (vh * .95));                     // 0 when its top reaches the bottom of the screen, 1 when near the top
-        const e = 1 - Math.pow(1 - p, 3);
-        mf.style.setProperty("--mp", e.toFixed(4));
-        mf.classList.toggle("live", r.bottom > 0 && r.top < vh);
-      };
-      const ask = () => { if (!queued) { queued = true; requestAnimationFrame(() => { frame(); mfFrame(); }); } };
-      measure(); frame(); mfFrame();
-      addEventListener("scroll", ask, { passive: true });
-      addEventListener("resize", () => { measure(); ask(); });
-    })();
-  </script>
+</main>
+<script src="site/site.js"></script>
 </body>
 </html>

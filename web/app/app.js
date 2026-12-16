@@ -1,4 +1,4 @@
-// Mnemos dashboard: receipts, approvals (passkey), seals, payments, policy.
+// Verum dashboard: receipts, approvals (passkey), seals, payments, policy.
 const $ = (s, r = document) => r.querySelector(s);
 const view = $("#view");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -274,7 +274,7 @@ async function signIn() {
   me = await fetch("/api/auth/me").then((r) => r.json());
   document.body.classList.add("locked");
   const first = me.setup_required;
-  view.innerHTML = `<div class="login card">${head("Mnemos", first ? "Create your passkey." : "Sign in.", first
+  view.innerHTML = `<div class="login card">${head("Verum", first ? "Create your passkey." : "Sign in.", first
       ? "No passkey exists yet. Enter the setup code from the server log (or <span class=\"mono\">data/setup.code</span>) and create the passkey that signs you in and approves actions."
       : "Use the passkey you registered. It signs you in and approves actions; the agent never sees it.")}
     ${first ? `<label class="field">Setup code<input id="code" autocomplete="one-time-code" spellcheck="false" placeholder="e.g. 3F9A12C0DE"></label>` : ""}

@@ -9,7 +9,7 @@ import { db, DATA } from "./store.ts";
 db.exec(`CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY, created INTEGER NOT NULL, expires INTEGER NOT NULL);`);
 
 export const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
-const COOKIE = "mnemos_session";
+const COOKIE = "verum_session";
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 
 export const passkeyCount = () => (db.prepare("SELECT count(*) n FROM credentials").get() as any).n as number;

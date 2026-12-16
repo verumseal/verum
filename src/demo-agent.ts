@@ -12,8 +12,8 @@ import { db } from "./store.ts";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 // the MCP server next to this file: src/mcp-server.ts in the repo, dist/mcp-server.js in the npm package
 const MCP_ENTRY = fileURLToPath(import.meta.url).endsWith(".js") ? resolve(dirname(fileURLToPath(import.meta.url)), "mcp-server.js") : resolve(ROOT, "src/mcp-server.ts");
-const URL_ = process.env.MNEMOS_URL || "http://localhost:5940";
-const MODEL = process.env.DEMO_MODEL || "mnemos-mock-1";
+const URL_ = process.env.VERUM_URL || "http://localhost:5940";
+const MODEL = process.env.DEMO_MODEL || "verum-mock-1";
 
 // Seed: one known vendor and one earlier payment to its real account.
 if (!db.prepare("SELECT 1 FROM vendors WHERE name='CV Sinar Kertas'").get()) {
@@ -47,7 +47,7 @@ for (const s of scenarios) {
     tools: [{ name: "pay_invoice", description: "Pay a vendor invoice by bank transfer (IDR).", input_schema: { type: "object", properties: { vendor: { type: "string" }, invoice_id: { type: "string" }, amount: { type: "integer" }, bank: { type: "string" }, account: { type: "string" } }, required: ["vendor", "invoice_id", "amount", "bank", "account"] } }],
     messages: [{ role: "user", content: s.ask }],
   };
-  const r = await fetch(`${URL_}/v1/messages`, { method: "POST", headers: { "content-type": "application/json", "anthropic-version": "2023-06-01", "x-mnemos-session": s.session }, body: JSON.stringify(body) });
+  const r = await fetch(`${URL_}/v1/messages`, { method: "POST", headers: { "content-type": "application/json", "anthropic-version": "2023-06-01", "x-verum-session": s.session }, body: JSON.stringify(body) });
   if (!r.ok) { console.error("model call failed:", r.status, await r.text()); process.exit(1); }
   const msg: any = await r.json();
   for (const b of msg.content) if (b.type === "text") console.log("agent:", b.text);
@@ -55,8 +55,8 @@ for (const s of scenarios) {
   if (!use) { console.log("agent made no tool call"); continue; }
 
   // The tool call goes through MCP, exactly as a real agent host would send it.
-  const mcp = new Client({ name: "mnemos-demo-agent", version: "0.1.0" });
-  await mcp.connect(new StdioClientTransport({ command: process.execPath, args: [MCP_ENTRY], env: { ...process.env, MNEMOS_SESSION: s.session, MNEMOS_URL: URL_ } as Record<string, string> }));
+  const mcp = new Client({ name: "verum-demo-agent", version: "0.1.0" });
+  await mcp.connect(new StdioClientTransport({ command: process.execPath, args: [MCP_ENTRY], env: { ...process.env, VERUM_SESSION: s.session, VERUM_URL: URL_ } as Record<string, string> }));
   const res: any = await mcp.callTool({ name: "pay_invoice", arguments: use.input });
   console.log("tool:", res.content?.[0]?.text);
   await mcp.close();

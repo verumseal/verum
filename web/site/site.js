@@ -1,0 +1,76 @@
+// Verum landing: reveal motion plus live data from the engine's public API.
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const short = (h) => (h && h.length > 14 ? `${h.slice(0, 6)}…${h.slice(-4)}` : h || "");
+  if (location.search.includes("static")) document.documentElement.classList.add("static");
+  // ?only=<section id> renders one section alone (used for screenshots)
+  const only = new URLSearchParams(location.search).get("only");
+  if (only) document.querySelectorAll("main > section").forEach((s) => { if (s.id !== only) s.remove(); });
+
+  // reveal on scroll
+  const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const rev = document.querySelectorAll(".reveal");
+  if (RM || !("IntersectionObserver" in window)) rev.forEach((el) => el.classList.add("in"));
+  else {
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.15 });
+    rev.forEach((el) => io.observe(el));
+  }
+
+  // nav background after scrolling
+  const nav = $("nav");
+  addEventListener("scroll", () => nav.classList.toggle("scrolled", scrollY > 40), { passive: true });
+
+  // live chain status and last seal (served by the engine; the page still works without it)
+  async function loadSeals() {
+    try {
+      const r = await fetch("/api/public/seals");
+      if (!r.ok) throw new Error(r.status);
+      const s = await r.json();
+      $("live-chain").textContent = s.chain_ok ? "intact" : "BROKEN";
+      $("live-count").textContent = Number(s.receipts || 0).toLocaleString("en-US");
+      const last = (s.seals || []).at(-1);
+      if (last) {
+        $("seal-root").textContent = short(last.root);
+        $("seal-root").title = last.root;
+        const when = new Date(last.period_start * (last.period_start < 1e12 ? 1000 : 1)).toLocaleString();
+        $("seal-meta").textContent = `${last.count} receipts from ${when}, ${last.anchored ? "anchored on-chain" : "signed, not anchored yet"}.`;
+      }
+    } catch {
+      $("live").classList.add("bad");
+      $("live-chain").textContent = "offline";
+    }
+  }
+  loadSeals();
+  setInterval(loadSeals, 30000);
+
+  // token CA, published from /admin/
+  const caBtn = $("ca-copy"), caV = $("ca-v");
+  let CA = "";
+  caBtn.addEventListener("click", async () => {
+    if (!CA) return;
+    try { await navigator.clipboard.writeText(CA); caBtn.textContent = "Copied"; }
+    catch { caBtn.textContent = "Copy failed"; }
+    setTimeout(() => (caBtn.textContent = "Copy CA"), 1600);
+  });
+  fetch("/api/public/site").then((r) => (r.ok ? r.json() : null)).then((s) => {
+    if (!s) return;
+    if (s.ticker) $("ca-ticker").textContent = "$" + String(s.ticker).replace(/^\$/, "");
+    if (!/^0x[0-9a-fA-F]{40}$/.test(s.ca || "")) return;
+    CA = s.ca; caV.textContent = CA; caBtn.disabled = false;
+    const box = caBtn.parentElement;
+    for (const [href, label] of [[s.launch_url, "Buy"], [s.chart_url, "Chart"]]) {
+      if (!/^https:\/\//.test(href || "")) continue;
+      const a = document.createElement("a");
+      a.className = "chip"; a.href = href; a.target = "_blank"; a.rel = "noopener"; a.textContent = label;
+      box.appendChild(a);
+    }
+  }).catch(() => {});
+
+  // contact form is front-end only for now
+  const ask = $("ask"), input = ask.querySelector("input"), hint = ask.querySelector(".hint");
+  ask.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value.trim())) { hint.textContent = "That email doesn't look right. Try again?"; input.focus(); return; }
+    hint.textContent = "Thanks. We'll write back soon."; ask.reset();
+  });
+})();

@@ -1,5 +1,5 @@
 {
-  "name": "mnemos-contracts",
+  "name": "verum-contracts",
   "private": true,
   "scripts": {
     "test": "hardhat test",

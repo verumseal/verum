@@ -2,7 +2,7 @@
 pragma solidity ^0.8.24;
 
 /// @title SealAnchor
-/// @notice A thin, append-only witness for Mnemos seals. Each workspace has an owner and one sealer key.
+/// @notice A thin, append-only witness for Verum seals. Each workspace has an owner and one sealer key.
 /// The sealer writes one Merkle root per period; a root can never be overwritten.
 contract SealAnchor {
     struct Workspace {

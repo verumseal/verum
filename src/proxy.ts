@@ -9,8 +9,8 @@ import { indexToolUse } from "./gateway.ts";
 import { parseMemories, dropMemories } from "./memory.ts";
 
 export const PORT = Number(process.env.PORT || 5940);
-const UPSTREAM = (process.env.MNEMOS_UPSTREAM || "https://api.anthropic.com").replace(/\/$/, "");
-export const isMock = (model: string) => /^mnemos-mock/.test(model || "");
+const UPSTREAM = (process.env.VERUM_UPSTREAM || "https://api.anthropic.com").replace(/\/$/, "");
+export const isMock = (model: string) => /^verum-mock/.test(model || "");
 const upstreamFor = (model: string) => (isMock(model) ? `http://127.0.0.1:${PORT}/mock` : UPSTREAM);
 const PASS = ["x-api-key", "authorization", "anthropic-version", "anthropic-beta", "content-type"];
 const PARAM_KEYS = ["max_tokens", "temperature", "top_p", "top_k", "stop_sequences", "tool_choice", "thinking", "output_config"];
@@ -60,7 +60,7 @@ function sseAssembler() {
 }
 
 export async function handleMessages(req: import("node:http").IncomingMessage, res: import("node:http").ServerResponse, body: any) {
-  const session = String(req.headers["x-mnemos-session"] || "default").slice(0, 80);
+  const session = String(req.headers["x-verum-session"] || "default").slice(0, 80);
   const up = upstreamFor(body.model);
   const headers: Record<string, string> = { "content-type": "application/json" };
   for (const k of PASS) if (req.headers[k]) headers[k] = String(req.headers[k]);
@@ -95,7 +95,7 @@ export function mockRespond(body: any) {
   const invoices = mems.filter((m) => /INV-[\w-]+/.test(m.text) && /Rp\s?[\d.,]+/.test(m.text));
   const inv = (wanted && invoices.filter((m) => m.text.includes(wanted)).at(-1)) || invoices.at(-1);
   const id = "msg_mock_" + sha256(canon(body)).slice(0, 16);
-  const base = { id, type: "message", role: "assistant", model: "mnemos-mock-1", stop_sequence: null, usage: { input_tokens: 0, output_tokens: 0 } };
+  const base = { id, type: "message", role: "assistant", model: "verum-mock-1", stop_sequence: null, usage: { input_tokens: 0, output_tokens: 0 } };
   if (!inv) return { ...base, stop_reason: "end_turn", content: [{ type: "text", text: "I found no invoice in memory to pay." }] };
 
   const invoice_id = inv.text.match(/INV-[\w-]+/)![0];
