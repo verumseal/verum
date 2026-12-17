@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site/site.css">
+<link rel="stylesheet" href="site/site.css?v=3">
 <meta name="twitter:site" content="@verumxyz">
 <link rel="canonical" href="https://verumseal.xyz/">
 <link rel="manifest" href="manifest.webmanifest">
@@ -76,7 +76,8 @@
       </article>
       <article class="card glass ca reveal" id="ca">
         <span class="label">Token <b id="ca-ticker"></b></span>
-        <code id="ca-v">Not launched yet</code>
+        <code id="ca-v" title="Contract address">Not launched yet</code>
+        <p class="ca-net" id="ca-net" hidden>Robinhood Chain · ETH pair on Pons. Always check the CA here or on X before you buy.</p>
         <p class="ca-count" id="ca-count" hidden></p>
         <div class="ca-actions"><button class="chip" id="ca-copy" disabled>Copy CA</button></div>
         <p class="ca-burn" id="ca-burn" hidden></p>
@@ -246,6 +247,6 @@ claude mcp add verum -- node src/mcp-server.ts</pre>
 </section>
 
 </main>
-<script src="site/site.js"></script>
+<script src="site/site.js?v=3"></script>
 </body>
 </html>

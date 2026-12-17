@@ -157,12 +157,13 @@ $('saveLaunch').onclick=async()=>{try{const v=$('launchAt').value;if(!v)throw ne
 $('clearLaunch').onclick=async()=>{try{const r=await call('PUT','site',{launch_at:0});S={...S,...r};showLaunch(0);msg('launchMsg','Countdown hidden.','ok')}catch(e){msg('launchMsg',e.message,'err')}}
 
 // ---------- 1. CA + post ----------
-function postText(){return `${TK} is live on Robinhood Chain.
+function postText(){const buy=($('launchUrl').value.trim()||'https://ponsfamily.com/launchpad/'+CA).replace(/^https:\/\//,'');return `${TK} is live on Robinhood Chain.
 
 CA: ${CA}
 
-Verum provides verifiable audit trails for AI agents: tamper-evident receipts for every action, passkey approval for high-risk actions, and a signed seal every hour.
+Verifiable audit trails for AI agents. Every action recorded, risky ones wait for your passkey, sealed every hour.
 
+Buy: ${buy}
 verumseal.xyz
 github.com/verumseal/verum`}
 function postBox(){$('postBox').hidden=!CA;if(!CA)return;$('postText').value=postText();upd()}

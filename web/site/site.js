@@ -48,8 +48,13 @@
   let CA = "";
   caBtn.addEventListener("click", async () => {
     if (!CA) return;
-    try { await navigator.clipboard.writeText(CA); caBtn.textContent = "Copied"; }
-    catch { caBtn.textContent = "Copy failed"; }
+    let ok = false;
+    try { await navigator.clipboard.writeText(CA); ok = true; } catch {}
+    if (!ok) { // older or in-app browsers: copy through a selection, else leave the CA selected for a long-press copy
+      const r = document.createRange(); r.selectNodeContents(caV); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      try { ok = document.execCommand("copy"); } catch {}
+    }
+    caBtn.textContent = ok ? "Copied" : "Selected, copy it";
     setTimeout(() => (caBtn.textContent = "Copy CA"), 1600);
   });
   fetch("/api/public/site").then((r) => (r.ok ? r.json() : null)).then((s) => {
@@ -79,8 +84,12 @@
       return;
     }
     CA = s.ca; caV.textContent = CA; caBtn.disabled = false;
+    $("ca-net").hidden = false;
     const box = caBtn.parentElement;
-    for (const [href, label] of [[s.launch_url, "Buy"], [s.chart_url, "Chart"]]) {
+    // the Pons page has the chart and the buy panel; it is the buy link when none is set in the admin panel
+    const buy = /^https:\/\//.test(s.launch_url || "") ? s.launch_url : `https://ponsfamily.com/launchpad/${CA}`;
+    const scan = /^https:\/\//.test(s.explorer || "") ? `${s.explorer}/token/${CA}` : "";
+    for (const [href, label] of [[buy, "Buy on Pons"], [s.chart_url, "Chart"], [scan, "Contract"]]) {
       if (!/^https:\/\//.test(href || "")) continue;
       const a = document.createElement("a");
       a.className = "chip"; a.href = href; a.target = "_blank"; a.rel = "noopener"; a.textContent = label;
