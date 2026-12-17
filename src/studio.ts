@@ -1,4 +1,4 @@
-// Owner studio wallet tools (same as the Exposa studio): the token price on its Pons curve in dollars, a
+// Owner studio wallet tools: the token price on its Pons curve in dollars, a
 // dollar-sized buyback that buys on the curve through the Pons router and delivers straight to the dead address
 // (one transaction), a pre-check for dev burns, and on-chain checks before anything is logged.
 // The owner's own browser wallet signs everything; the engine never holds a key here.
