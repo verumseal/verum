@@ -15,7 +15,10 @@ Tone: calm, precise, factual. Say what Verum does, not how big it will be. No hy
 
 Name: Verum
 
-Bio (max 160). Pick one:
+Bio in use on X (148/160, set 17 Dec 2026):
+Verifiable audit trails for AI agents. Risky actions need your passkey, every hour sealed and signed. Open source: github.com/verumseal/verum $VSEAL
+
+Other options (max 160):
 
 1. Verifiable audit trails for AI agents. Every action recorded, high-risk actions approved by passkey, every hour sealed and signed. Open source. $VSEAL
    (150 characters) ← recommended
