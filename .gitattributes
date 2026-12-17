@@ -5,3 +5,4 @@
 *.mp4 binary
 *.ico binary
 *.ps1 text eol=crlf
+*.db binary
