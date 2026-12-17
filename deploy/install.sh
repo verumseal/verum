@@ -34,9 +34,21 @@ mkdir -p /opt/verum/data && chown -R verum:verum /opt/verum && chmod 700 /opt/ve
 cp /opt/verum/deploy/verum.service /etc/systemd/system/verum.service
 systemctl daemon-reload && systemctl enable --now verum && systemctl restart verum
 
-cp /opt/verum/deploy/nginx-$DOMAIN.conf /etc/nginx/sites-available/$DOMAIN
-ln -sf /etc/nginx/sites-available/$DOMAIN /etc/nginx/sites-enabled/$DOMAIN
+mkdir -p /etc/nginx/snippets && cp /opt/verum/deploy/nginx-verum-headers.conf /etc/nginx/snippets/verum-headers.conf
+# a site that is already set up (with its HTTPS block) is kept; only a first install writes the site file
+if grep -lqs "server_name $DOMAIN" /etc/nginx/conf.d/*.conf /etc/nginx/sites-enabled/* 2>/dev/null; then
+  echo "nginx site for $DOMAIN already exists: kept as is"
+else
+  cp /opt/verum/deploy/nginx-$DOMAIN.conf /etc/nginx/sites-available/$DOMAIN
+  ln -sf /etc/nginx/sites-available/$DOMAIN /etc/nginx/sites-enabled/$DOMAIN
+fi
 nginx -t && systemctl reload nginx
+
+# daily backup of the database, keys and settings at 03:30, kept 14 days in /var/backups/verum
+install -m 700 /opt/verum/deploy/verum-backup.sh /usr/local/bin/verum-backup
+printf '[Unit]\nDescription=Verum backup\n[Service]\nType=oneshot\nExecStart=/usr/local/bin/verum-backup\n' > /etc/systemd/system/verum-backup.service
+printf '[Unit]\nDescription=Daily Verum backup\n[Timer]\nOnCalendar=*-*-* 03:30:00\nPersistent=true\n[Install]\nWantedBy=timers.target\n' > /etc/systemd/system/verum-backup.timer
+systemctl daemon-reload && systemctl enable --now verum-backup.timer
 
 sleep 2
 curl -fsS -H "Host: $DOMAIN" http://127.0.0.1/api/public/seals >/dev/null && echo "engine OK behind nginx"

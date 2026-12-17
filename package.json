@@ -1,6 +1,6 @@
 {
   "name": "verumseal",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Verum: the flight recorder for AI agents. Hash-chained receipts for every model and tool call, passkey approval for risky actions, hourly signed Merkle seals.",
   "license": "MIT",
   "author": "Verum (https://verumseal.xyz)",

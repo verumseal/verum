@@ -214,7 +214,7 @@ async function api(req: any, res: any, url: URL) {
     const creds = db.prepare("SELECT id, transports FROM credentials").all() as any[];
     if (!creds.length) return json(res, 409, { error: "No passkey registered yet. Register one on the Passkey page first." });
     const challenge = issueChallenge(mm[1]);
-    const opts = await generateAuthenticationOptions({ rpID: RP_ID, challenge, userVerification: "required", allowCredentials: creds.map((c) => ({ id: c.id, transports: c.transports ? JSON.parse(c.transports) : undefined })) });
+    const opts = await generateAuthenticationOptions({ rpID: RP_ID, challenge: new Uint8Array(challenge), userVerification: "required", allowCredentials: creds.map((c) => ({ id: c.id, transports: c.transports ? JSON.parse(c.transports) : undefined })) });
     return json(res, 200, opts);
   }
   if ((mm = p.match(/^\/api\/approvals\/(apr_\w+)\/(approve|reject)$/)) && m === "POST") {
