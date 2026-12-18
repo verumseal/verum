@@ -27,7 +27,9 @@
       if (!r.ok) throw new Error(r.status);
       const s = await r.json();
       $("live-chain").textContent = s.chain_ok ? "intact" : "BROKEN";
-      $("live-count").textContent = Number(s.receipts || 0).toLocaleString("en-US");
+      const n = Number(s.receipts || 0);
+      $("live-count").textContent = n ? n.toLocaleString("en-US") : "self-hosted";
+      if (!n) $("live-count").title = "Verum runs on your own machine; your receipts stay there. This public server has none of its own yet.";
       const last = (s.seals || []).at(-1);
       if (last) {
         $("seal-root").textContent = short(last.root);
