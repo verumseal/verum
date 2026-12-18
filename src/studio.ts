@@ -11,6 +11,8 @@ const client = createPublicClient({ chain, transport: http(PAY_CHAIN.rpc, { time
 // Robinhood Chain contracts (Pons v2 from docs.ponsfamily.com/v2#contracts, Uniswap v3 QuoterV2, USDG, WETH)
 export const ADDR = {
   ponsFactory: getAddress("0x7eD598BcEf8bd9Edd8C97A195C6d13f40801EC7e"),
+  // Pons V3 launcher (found from the 17 Dec 2026 launch tx). V3 tokens have no bonding curve: they trade in a pool.
+  ponsV3: getAddress("0x134216de473810945cd63d6c874e7a5c42e64ced"),
   // every Pons buy goes through this router; a curve buy with ETH is one step of kind 27
   router: getAddress("0x65050A9b7E5075A2bA5cED7b1b64EE66262c40Dc"),
   quoter: getAddress("0x33e885ed0ec9bf04ecfb19341582aadcb4c8a9e7"),
@@ -60,7 +62,13 @@ async function launchInfo(ca: string) {
     client.readContract({ address: ADDR.ponsFactory, abi: FACTORY, functionName: "getLaunchedToken", args: [ca as Hex] }).catch(() => null) as Promise<any>,
     client.readContract({ address: ca as Hex, abi: erc20Abi, functionName: "decimals" }).catch(() => 18),
   ]);
-  if (!lt || !lt.exists) throw bad("This CA is not a Pons token.");
+  if (!lt || !lt.exists) {
+    // the V3 record has a different layout, so read the raw words: word 0 is the token address
+    const raw = await client.call({ to: ADDR.ponsV3, data: encodeFunctionData({ abi: FACTORY, functionName: "getLaunchedToken", args: [ca as Hex] }) }).catch(() => null);
+    const word0 = raw?.data && raw.data.length >= 66 ? "0x" + raw.data.slice(26, 66) : "";
+    if (isAddress(word0) && getAddress(word0) === getAddress(ca)) throw bad("This is a Pons V3 token. V3 tokens trade in a pool, not on a bonding curve, so the studio cannot show the curve price or build a curve buyback. Dev burns and the burn log still work; check price on the Pons page.");
+    throw bad("This CA is not a Pons token.");
+  }
   launched = { ca, curve: getAddress(lt.curve), deployer: getAddress(lt.deployer), dec: Number(dec ?? 18) };
   return launched;
 }
