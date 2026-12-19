@@ -261,7 +261,7 @@ async function checklist(){
   if(CA&&MK?.deployer&&acct){const same=MK.deployer.toLowerCase()===acct.toLowerCase();ok(same,same?'connected wallet is the deployer (it holds the dev bag)':`connected wallet is NOT the deployer ${MK.deployer.slice(0,6)}…${MK.deployer.slice(-4)}: switch account in your wallet to burn the dev bag`)}
   if(CA&&acct){ok(bal===0n,bal===0n?'dev bag: 0 left in this wallet (burned or never held)':`dev bag not burned yet: ${fmtN(fromUnits(bal),0)} ${TK} in this wallet. Step 3 → 1 as a test → 100%`)}
   try{const st=await call('GET','state');const n=(st.burns||[]).length;if(CA)ok(n>0,n?`${n} burn(s) logged on the site for this CA`:'no burn logged for this CA yet');const la=st.launch_at||0;ok(!!la||!!CA,la?'countdown set: '+new Date(la).toLocaleString('en-GB',{timeZone:'Asia/Jakarta',weekday:'short',hour:'2-digit',minute:'2-digit'})+' WIB':(CA?'live (countdown not needed)':'no countdown set (step 0): announce the time so people wait for it'))}catch{}
-  const h=Number(new Date().toLocaleString('en-GB',{timeZone:'Asia/Jakarta',hour:'2-digit',hour12:false}));ok(h>=19&&h<=22,`time now ${String(h).padStart(2,'0')}:xx WIB · busiest Pons hours are ${PEAK} (launch ~19:30)`)
+  const h=Number(new Date().toLocaleString('en-GB',{timeZone:'Asia/Jakarta',hour:'2-digit',hour12:false}));ok(h>=20&&h<=22,`time now ${String(h).padStart(2,'0')}:xx WIB · busiest hours are ${PEAK} (launch 21:00–22:30)`)
   $('ck').innerHTML=rows.join('<br>')
 }
 $('ckGo').onclick=()=>checklist().catch(()=>{})
